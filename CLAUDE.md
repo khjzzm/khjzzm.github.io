@@ -86,7 +86,7 @@ tags: [tag1, tag2]
 | 파일 | 제목 | 내용 |
 |------|------|------|
 | `YYYY-12-31-retrospect.md` | 사진으로 보는 YYYY년 | 월별 `## N월` 아래 `assets/image/YYYY/MM-N.jpg` 나열 |
-| `(YYYY+1)-01-01-a-look-back-at-YYYY.md` | 코딩 시간으로 보는 YYYY년 | `assets/image/wakatime/YYYY.png` 한 장 |
+| `(YYYY+1)-01-01-a-look-back-at-YYYY.md` | 없음 (파일명에서 "A Look Back At YYYY" 자동 생성) | `assets/image/wakatime/YYYY.png` 한 장 |
 
 ### 태그 체계 (정형화됨)
 아래 목록에 있는 태그만 사용합니다. 모두 소문자 kebab-case.
