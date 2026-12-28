@@ -1,6 +1,7 @@
 ---
 layout: post
 title: git 워크플로우 원격 브랜치와 로컬 병합 in terminal
+tags: [git]
 ---
 
 

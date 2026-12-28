@@ -1,6 +1,7 @@
 ---
 layout: post
 title: SQL AntiPatterns (쿼리 안티패턴)
+tags: [database]
 ---
 
 ## 논리적 데이터베이스 설계 안티패턴

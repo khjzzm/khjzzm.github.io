@@ -1,6 +1,7 @@
 ---
 layout: post
 title: jpa 순환참조
+tags: [jpa]
 ---
 
 ## 문제 상황

@@ -1,6 +1,7 @@
 ---
 layout: post
 title: 데이터 분석 SQL Fundamentals
+tags: [database, postgresql]
 ---
 
 ## 강의 소개 및 실습 환경 구축하기.

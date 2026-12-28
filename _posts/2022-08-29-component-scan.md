@@ -1,6 +1,7 @@
 ---
 layout: post
 title: 컴포넌트 스캔
+tags: [spring]
 ---
 
 ## 컴포넌트 스캔과 으존관계 자동 주입 시작하기

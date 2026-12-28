@@ -1,6 +1,7 @@
 ---
 layout: post
 title: equals는 일반 규약을 지켜 재정의 하라
+tags: [java]
 ---
 
 

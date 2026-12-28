@@ -1,6 +1,7 @@
 ---
 layout: post
 title: JPA fetch join 과 pagination
+tags: [jpa]
 ---
 
 # JPA N+1 문제와 Fetch Join, 페이지네이션 완벽 가이드

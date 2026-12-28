@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Mattermost
+tags: [tools]
 ---
 
 사내 개발팀에서 Slack(슬랙)을 사용했었는데 비용 문제로 인해 셀프 호스팅이 가능한 오픈소스 프로젝트 Mattermost(매터모스트)를 설치해서 사용 하고있다.

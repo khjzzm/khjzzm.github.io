@@ -1,6 +1,7 @@
 ---
 layout: post
 title: 의존관계 자동 주입
+tags: [spring]
 ---
 
 ## 다양한 의존관계 주입 방법

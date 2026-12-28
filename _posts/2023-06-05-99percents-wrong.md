@@ -1,6 +1,7 @@
 ---
 layout: post
 title: 개발자 99%는 틀리는 코딩 문제....!?
+tags: [javascript]
 ---
 
 ~~~javascript

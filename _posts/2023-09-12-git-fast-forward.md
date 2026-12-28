@@ -1,6 +1,7 @@
 ---
 layout: post
 title: git Fast-Forward
+tags: [git]
 ---
 
 git에서 Fast-Forward는 일반적으로 단순한 브랜치 병합 방식을 설명합니다. 

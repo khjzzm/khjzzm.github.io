@@ -1,6 +1,7 @@
 ---
 layout: post
 title: 정적 팩터리 메서드
+tags: [java]
 ---
 
 

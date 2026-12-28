@@ -1,6 +1,7 @@
 ---
 layout: post
 title: spring aop pointcut
+tags: [spring]
 ---
 
 ## 포인트컷 지시자

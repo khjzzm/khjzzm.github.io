@@ -1,6 +1,7 @@
 ---
 layout: post
 title: 토비의 스프링부트 - 이해와 원리
+tags: [spring]
 ---
 
 ## 스프링 부트 살펴보기

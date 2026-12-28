@@ -1,6 +1,7 @@
 ---
 layout: post
 title: tour of tailwind
+tags: [javascript]
 ---
 
 ## SetUp

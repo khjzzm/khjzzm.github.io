@@ -1,6 +1,7 @@
 ---
 layout: post
 title: forEach list Exception
+tags: [java]
 ---
 
 매일 매시각마다 구독(정기결제) 대상자를 데이터베이스에서 리스트로 받아와 결제 처리를 진행하고 있습니다. 

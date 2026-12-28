@@ -78,7 +78,15 @@ tags: [tag1, tag2]
 | `nihongo` | 일본어 공부 기록 | `_posts/nihongo/` |
 
 카테고리 포스트는 위 폴더에 두고 front matter에도 `category`를 명시합니다. (`commit`만 폴더명이 `retrospect`로 다름)
-카테고리 없는 일반 기술 포스트는 `_posts/` 바로 아래에 둡니다.
+카테고리 없는 일반 기술 포스트는 `_posts/` 바로 아래에 두고 `tags` 를 반드시 붙입니다. (카테고리 포스트는 태그 생략 가능)
+
+### 회고 포스트 (`commit` 카테고리)
+매년 두 개를 씁니다.
+
+| 파일 | 제목 | 내용 |
+|------|------|------|
+| `YYYY-12-31-retrospect.md` | 사진으로 보는 YYYY년 | 월별 `## N월` 아래 `assets/image/YYYY/MM-N.jpg` 나열 |
+| `(YYYY+1)-01-01-a-look-back-at-YYYY.md` | 코딩 시간으로 보는 YYYY년 | `assets/image/wakatime/YYYY.png` 한 장 |
 
 ### 태그 체계 (정형화됨)
 아래 목록에 있는 태그만 사용합니다. 모두 소문자 kebab-case.
@@ -100,7 +108,9 @@ tags: [tag1, tag2]
 | `testing` | 테스트 |
 | `git` | 버전관리 |
 | `devops` | 인프라, CI/CD |
-| `essay` | 비기술 글 |
+| `algorithm` | 알고리즘 문제 풀이 |
+| `tools` | 에디터, 키보드, 협업 도구 등 개발 환경 |
+| `essay` | 비기술 글, 컨퍼런스 후기 |
 
 **세부 태그** — 해당 기술이 글의 주제일 때만 추가
 
@@ -215,4 +225,8 @@ bundle exec jekyll serve
 - 새 태그 추가 시 위 태그 체계를 따를 것
 - 포스트 파일명: `YYYY-MM-DD-slug.md` 형식
 - 이미지는 `assets/` 디렉토리에 저장
+- 회고 사진은 `assets/image/<연도>/MM-N.jpg` (월 2자리, 순번 1부터, 소문자 확장자)
+- 사진은 올리기 전에 긴 변 1600px 이하로 줄일 것 (원본 그대로 올리면 장당 수 MB)
+  `ffmpeg -i in.jpg -vf "scale='if(gte(iw,ih),1600,-2)':'if(gte(iw,ih),-2,1600)'" -q:v 3 -map_metadata -1 out.jpg`
+- 본문 `<img>` 에는 `post.html` 이 `loading="lazy"` 를 자동으로 붙임
 - 다크 모드 지원: `prefers-color-scheme: dark` 및 `body[a="dark"]`

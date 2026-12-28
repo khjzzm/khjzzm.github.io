@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Hibernate 통계 설정 (generate_statistics)
+tags: [jpa]
 ---
 
 ~~~mysql

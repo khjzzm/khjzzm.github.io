@@ -1,6 +1,7 @@
 ---
 layout: post
 title: 스프링 AOP
+tags: [spring]
 ---
 
 ## 부가 기능 적용 문제

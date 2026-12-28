@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Spring Boot Externalized Configuration
+tags: [spring]
 ---
 
 # 외부설정과 프로필1

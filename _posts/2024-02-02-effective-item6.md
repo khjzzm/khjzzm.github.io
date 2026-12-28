@@ -1,6 +1,7 @@
 ---
 layout: post
 title: 불필요한 객체 생성을 피하라
+tags: [java]
 ---
 
 문자열

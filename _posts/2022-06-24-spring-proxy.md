@@ -1,6 +1,7 @@
 ---
 layout: post
 title: 스프링이 지원하는 프록시
+tags: [spring, java]
 ---
 
 - 인터페이스가 있는 경우에는 JDK 동적 프록시를 적용하고, 그렇지 않은 경우에는 CGLIB를 적용하려면 어떻게 해야할까?

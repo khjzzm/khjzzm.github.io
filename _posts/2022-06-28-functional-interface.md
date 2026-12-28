@@ -1,6 +1,7 @@
 ---
 layout: post
 title: 함수형 인터페이스(Functional Interface)
+tags: [java]
 ---
 
 함수형 인터페이스는 1개의 추상 메소드를 갖고 있는 인터페이스 이다.  

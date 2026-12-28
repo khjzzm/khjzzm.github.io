@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Jetbrains Academy Kotlin (AtomicKotlin)
+tags: [kotlin]
 ---
 
 

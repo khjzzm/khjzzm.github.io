@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Race Condition (동시성이슈 해결방법 with Redis) 
+tags: [concurrency, redis, kotlin]
 ---
 
 ## Lettuce

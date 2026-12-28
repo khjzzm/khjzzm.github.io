@@ -1,6 +1,7 @@
 ---
 layout: post
 title: 마이크로미타, 프로메테우스, 그라파나
+tags: [devops, spring]
 ---
 
 ## 마이크로미터 소개

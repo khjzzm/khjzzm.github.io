@@ -1,6 +1,7 @@
 ---
 layout: post
 title: VimGolf prepend * to every non-blank line
+tags: [tools]
 ---
 
 ## 5e4dfcccaa2db400090b66c3

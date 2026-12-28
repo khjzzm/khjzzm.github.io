@@ -1,6 +1,7 @@
 ---
 layout: post
 title: NextJS 시작하기
+tags: [javascript]
 ---
 
 ## Creating a Project

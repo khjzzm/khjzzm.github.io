@@ -1,6 +1,7 @@
 ---
 layout: post
 title: 스프링 트랜잭션
+tags: [spring, database]
 ---
 
 ## 스프링 트랜잭션 이해
