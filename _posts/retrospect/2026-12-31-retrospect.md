@@ -21,7 +21,6 @@ title: 사진으로 보는 2026년
 ![4](https://khjzzm.github.io/assets/image/2026/04-2.jpg)
 ## 5월
 ![5](https://khjzzm.github.io/assets/image/2026/05-1.jpg)
-![5](https://khjzzm.github.io/assets/image/2026/05-2.jpg)
 ## 6월
 ![6](https://khjzzm.github.io/assets/image/2026/06-1.jpg)
 ![6](https://khjzzm.github.io/assets/image/2026/06-2.jpg)
