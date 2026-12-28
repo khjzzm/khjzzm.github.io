@@ -1,7 +1,7 @@
 ---
 layout: post
 title: Testcontainers - 테스트를 위한 Docker 컨테이너 자동화
-tags: [ spring, kotlin, docker, test ]
+tags: [ spring, kotlin, docker, testing ]
 ---
 
 ## 테스트에 진짜 DB가 필요한 이유

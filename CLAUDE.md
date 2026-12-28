@@ -23,24 +23,38 @@ Jekyll 기반 개인 기술 블로그 (GitHub Pages)
 
 ```
 ├── _posts/          # 블로그 포스트 (Markdown)
+│   ├── retrospect/       # category: commit (회고)
+│   ├── devlog/           # category: devlog
+│   └── nihongo/          # category: nihongo
 ├── _layouts/        # 페이지 레이아웃 템플릿
 │   ├── default.html
-│   ├── home.html
-│   └── post.html
+│   ├── home.html         # 홈 (메뉴 섹션 + 태그 클라우드 + 링크)
+│   ├── post.html         # 포스트 (TOC, 진행률 바, 관련 글, 댓글, 이전/다음)
+│   ├── page.html
+│   ├── archive.html      # 전체/카테고리별 목록 (which_category)
+│   └── tags.html         # 태그별 포스트 목록
 ├── _includes/       # 재사용 컴포넌트
-│   ├── head.html         # <head> 태그, 폰트/CSS 로드
+│   ├── head.html         # <head> 태그, 폰트/CSS 로드 (SEO 메타는 jekyll-seo-tag)
 │   ├── post_list.html    # 포스트 목록 컴포넌트
+│   ├── menu_item.html    # 홈 메뉴 섹션 렌더링 (_data/menu.yml)
 │   ├── toc.html          # 목차 (Table of Contents)
-│   └── related-posts.html # 관련 글 추천
+│   ├── related-posts.html # 관련 글 추천
+│   ├── reading-time.html # 예상 읽기 시간
+│   ├── breadcrumbs.html  # 브레드크럼
+│   ├── tag_cloud.html    # 홈 태그 클라우드
+│   ├── comments.html     # giscus 댓글
+│   └── back_link.html    # "이전" 링크
 ├── _sass/           # SASS 스타일시트
 │   └── no-style-please.scss  # 기본 테마 변수 및 스타일
 ├── _data/           # 데이터 파일
-│   └── menu.yml
+│   └── menu.yml          # 홈 화면 섹션 구성
 ├── assets/
 │   ├── css/main.scss     # 메인 스타일시트 (커스텀 확장)
 │   └── js/
 │       ├── code-copy.js  # 코드 복사 버튼
 │       └── search.js     # 검색 기능
+├── search.json      # 검색 인덱스 (포스트 본문 전체)
+├── archive.md, *-archive.md  # 전체/카테고리별 아카이브 페이지
 ├── _config.yml      # Jekyll 설정
 └── Gemfile          # Ruby 의존성
 ```
@@ -57,28 +71,54 @@ tags: [tag1, tag2]
 ```
 
 ### 카테고리 (선택적)
-- `commit`: 커밋된 시간들
-- `devlog`: 컴파일되지 않는 이야기
-- `nihongo`: 일본어 공부 기록
+| 카테고리 | 홈 섹션 | 폴더 |
+|----------|---------|------|
+| `commit` | 커밋된 시간들 (회고) | `_posts/retrospect/` |
+| `devlog` | 컴파일되지 않는 이야기 | `_posts/devlog/` |
+| `nihongo` | 일본어 공부 기록 | `_posts/nihongo/` |
 
-카테고리 포스트는 `_posts/<category>/` 하위에 두고 front matter에도 `category`를 명시합니다.
+카테고리 포스트는 위 폴더에 두고 front matter에도 `category`를 명시합니다. (`commit`만 폴더명이 `retrospect`로 다름)
+카테고리 없는 일반 기술 포스트는 `_posts/` 바로 아래에 둡니다.
 
 ### 태그 체계 (정형화됨)
+아래 목록에 있는 태그만 사용합니다. 모두 소문자 kebab-case.
+
+**기본 태그** — 포스트마다 최소 1개
+
 | 태그 | 용도 |
-|-----|-----|
-| `java` | Java 언어 |
-| `spring` | Spring 프레임워크 |
+|------|------|
+| `java` | Java 언어, JVM |
+| `kotlin` | Kotlin 언어, 코루틴 |
+| `spring` | Spring 프레임워크 (Spring Boot 포함) |
 | `jpa` | JPA/ORM |
 | `design-pattern` | 디자인패턴 |
-| `database` | DB 일반 |
+| `database` | DB 일반, 트랜잭션 |
 | `javascript` | JS/프론트엔드 |
 | `performance` | 성능 최적화 |
 | `aws` | AWS 서비스 |
-| `architecture` | 설계/클린코드 |
+| `architecture` | 설계/클린코드/API 설계 |
 | `testing` | 테스트 |
 | `git` | 버전관리 |
-| `devops` | 인프라 |
+| `devops` | 인프라, CI/CD |
 | `essay` | 비기술 글 |
+
+**세부 태그** — 해당 기술이 글의 주제일 때만 추가
+
+| 태그 | 용도 |
+|------|------|
+| `spring-batch` | Spring Batch |
+| `webflux` | Spring WebFlux, 리액티브 |
+| `security` | 인증/인가, Spring Security |
+| `oauth2`, `jwt` | OAuth2 / JWT |
+| `mybatis`, `jooq` | 데이터 접근 기술 |
+| `postgresql`, `redis` | 특정 저장소 |
+| `docker`, `kubernetes`, `jenkins`, `gradle` | 빌드/배포 도구 |
+| `msa` | 마이크로서비스 |
+| `concurrency` | 동시성, 스레드 |
+| `refactoring` | 리팩토링 기록 |
+| `review` | 코드/장애 리뷰 |
+
+1회용 태그는 만들지 않습니다. 위 목록에 없으면 가장 가까운 기본 태그를 쓰고, 같은 주제의 글이 2개 이상 쌓일 때 목록에 추가합니다.
 
 ## 로컬 개발
 
@@ -100,19 +140,28 @@ bundle exec jekyll serve
 ### 포스트 기능
 - **목차 (TOC)**: h2, h3 헤딩 자동 추출, 기본 접힘 상태 (`_includes/toc.html`)
 - **읽기 진행률 바**: 스크롤 위치 기반 상단 프로그레스 바
-- **관련 글 추천**: 태그 기반 최대 4개 추천 (`_includes/related-posts.html`)
-- **읽기 시간**: 글자 수 기반 예상 읽기 시간 표시
+- **관련 글 추천**: 공통 태그가 많은 순 → 최신 순으로 최대 4개 (`_includes/related-posts.html`)
+- **읽기 시간**: 공백 제외 글자 수 ÷ 500자/분, 올림 (`_includes/reading-time.html`)
+- **댓글**: giscus (GitHub Discussions `Comments` 카테고리, `_includes/comments.html`)
+- **브레드크럼**: 홈 > 포스트 > 제목 (`_includes/breadcrumbs.html`)
 - **코드 복사 버튼**: 코드 블록 호버 시 복사 버튼 표시
 
 ### 검색 기능
-- `/search.html`: 전체 포스트 검색
-- `assets/js/search.js`: 클라이언트 사이드 검색
-- 제목, 내용, 태그 기반 검색
+- `/search/` (`search.html`): 전체 포스트 검색
+- `search.json`: 빌드 시 생성되는 인덱스 (포스트 본문 전체 포함)
+- `assets/js/search.js`: 클라이언트 사이드 검색, 결과에는 첫 매치 주변 발췌문 표시
+- 제목(10점), 태그(5점), 본문(1점) 가중치
 
 ### 네비게이션
 - 사이트 헤더 우측 검색 아이콘
 - 포스트 하단 이전/다음 글 네비게이션
 - 태그 페이지 (`/tags.html`)
+- 아카이브: `/archive.html`, `/commit-archive.html`, `/devlog-archive.html`, `/nihongo-archive.html`
+
+### SEO / 설정
+- description, Open Graph, Twitter 카드, canonical 은 `jekyll-seo-tag` 가 출력 (`head.html` 에 직접 쓰지 않음)
+- `_config.yml`: `url` 은 끝 슬래시 없이, `baseurl` 은 빈 문자열. 내부 링크는 `relative_url` 필터 사용
+- `future: true`: 미래 날짜 포스트도 빌드/노출됨
 
 ## 스타일 가이드
 

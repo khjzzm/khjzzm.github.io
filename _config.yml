@@ -2,8 +2,8 @@ title: It works on all machine
 description: But only after 31 commits and 3 cups of coffee..
 author: Hyunjin Kim
 email: khjzzm@gmail.com
-url: https://khjzzm.github.io/
-baseurl: "/"
+url: https://khjzzm.github.io
+baseurl: ""
 permalink: /:year/:month/:slug
 favicon: "logo.png"
 

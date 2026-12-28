@@ -1,6 +1,11 @@
+{%- comment -%}
+  공통 태그 수가 많은 순 → 최신 순으로 최대 4개.
+  Liquid 는 계산값으로 정렬할 수 없어 "공통태그수|9999-인덱스" 문자열 키를 만들어 정렬한다.
+  (site.posts 는 최신순이므로 인덱스가 작을수록 최신)
+{%- endcomment -%}
 {%- if page.tags.size > 0 -%}
   {%- assign max_related = 4 -%}
-  {%- assign related_posts = "" | split: "" -%}
+  {%- assign related_keys = "" | split: "" -%}
 
   {%- for post in site.posts -%}
     {%- if post.url != page.url -%}
@@ -12,20 +17,26 @@
       {%- endfor -%}
 
       {%- if common_tags > 0 -%}
-        {%- assign related_posts = related_posts | push: post -%}
+        {%- if common_tags > 9 -%}{%- assign common_tags = 9 -%}{%- endif -%}
+        {%- assign inverted_index = 9999 | minus: forloop.index0 -%}
+        {%- assign key = common_tags | append: "|" | append: inverted_index -%}
+        {%- assign related_keys = related_keys | push: key -%}
       {%- endif -%}
     {%- endif -%}
   {%- endfor -%}
 
-  {%- if related_posts.size > 0 -%}
-    {%- assign related_posts = related_posts | slice: 0, max_related -%}
+  {%- if related_keys.size > 0 -%}
+    {%- assign related_keys = related_keys | sort | reverse -%}
 <section class="related-posts">
   <h3>관련 글</h3>
   <ul>
-    {%- for post in related_posts -%}
+    {%- for key in related_keys limit: max_related -%}
+      {%- assign key_parts = key | split: "|" -%}
+      {%- assign post_index = 9999 | minus: key_parts[1] -%}
+      {%- assign post = site.posts[post_index] -%}
     <li>
       <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
-      <time datetime="{{ post.date }}">{{ post.date | date: "%Y-%m-%d" }}</time>
+      <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y-%m-%d" }}</time>
     </li>
     {%- endfor -%}
   </ul>

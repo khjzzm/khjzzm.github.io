@@ -1,7 +1,7 @@
 ---
 layout: post
 title: Java 21 Virtual Threads - Spring Boot에서 가상 스레드 적용 가이드
-tags: [ java, spring, virtual-threads ]
+tags: [ java, spring, concurrency ]
 ---
 
 ## Virtual Threads란?

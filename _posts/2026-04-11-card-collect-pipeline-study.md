@@ -1,7 +1,7 @@
 ---
 layout: post
 title: 외부 스크래핑 API 수집 파이프라인 학습 노트 — MSA × Spring Batch × Quartz
-tags: [ architecture, spring-batch, quartz, postgresql, mybatis, msa ]
+tags: [ architecture, spring-batch, postgresql, mybatis, msa ]
 ---
 
 외부 스크래핑 API를 주기적으로 호출해서 카드 승인내역을 수집·저장하는 시스템을 공부하면서 정리한 노트. MSA + Spring Batch + Quartz + MyBatis 기반이고, 단순해 보이는 "등록 →

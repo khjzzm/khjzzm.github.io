@@ -1,7 +1,7 @@
 ---
 layout: post
 title: Spring ChainedTransactionManager - 멀티 데이터소스 트랜잭션 관리
-tags: [ spring, java, database, transaction ]
+tags: [ spring, java, database ]
 ---
 
 ## ChainedTransactionManager란?

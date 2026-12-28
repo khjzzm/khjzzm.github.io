@@ -70,12 +70,32 @@
             <time>${post.date}</time>
             ${tags}
           </div>
-          <p class="search-result-excerpt">${highlightText(post.content, query)}</p>
+          <p class="search-result-excerpt">${highlightText(makeExcerpt(post.content, query), query)}</p>
         </article>
       `;
     }).join('');
 
     searchResults.innerHTML = html;
+  }
+
+  // 본문 전체가 인덱스에 들어 있으므로, 첫 매치 주변만 잘라서 보여준다
+  function makeExcerpt(content, query) {
+    const BEFORE = 60;
+    const LENGTH = 200;
+    const lower = content.toLowerCase();
+    const terms = query.toLowerCase().split(/\s+/).filter(t => t.length >= 2);
+
+    let matchIndex = -1;
+    terms.forEach(term => {
+      const idx = lower.indexOf(term);
+      if (idx !== -1 && (matchIndex === -1 || idx < matchIndex)) {
+        matchIndex = idx;
+      }
+    });
+
+    const start = matchIndex > BEFORE ? matchIndex - BEFORE : 0;
+    const end = Math.min(content.length, start + LENGTH);
+    return (start > 0 ? '…' : '') + content.slice(start, end) + (end < content.length ? '…' : '');
   }
 
   function highlightText(text, query) {
@@ -107,7 +127,7 @@
 
     if (!searchInput || !searchResults) return;
 
-    loadSearchIndex();
+    const indexLoaded = loadSearchIndex();
 
     const debouncedSearch = debounce(function() {
       const query = searchInput.value.trim();
@@ -122,10 +142,10 @@
     const q = urlParams.get('q');
     if (q) {
       searchInput.value = q;
-      setTimeout(() => {
+      indexLoaded.then(() => {
         const results = performSearch(q);
         renderResults(results, q);
-      }, 500);
+      });
     }
   }
 

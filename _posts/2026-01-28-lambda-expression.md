@@ -1,7 +1,7 @@
 ---
 layout: post
 title: Lambda - 이름의 어원부터 Kotlin에서의 활용까지
-tags: [ Lambda, java, kotlin ]
+tags: [ java, kotlin ]
 ---
 
 ## Lambda란?

@@ -1,7 +1,7 @@
 ---
 layout: post
 title: Downtime 서비스 코드 리뷰 가이드
-tags: [ kotlin, spring-boot, webflux, jooq, review ]
+tags: [ kotlin, spring, webflux, jooq, review ]
 ---
 
 

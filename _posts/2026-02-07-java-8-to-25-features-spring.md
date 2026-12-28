@@ -1,7 +1,7 @@
 ---
 layout: post
 title: Java 8 ~ 25 + Kotlin 핵심 기능 총정리 - Spring 연관, JVM 이점, EKS 비용 절감
-tags: [ java, kotlin, spring, jvm, kubernetes ]
+tags: [ java, kotlin, spring, kubernetes ]
 ---
 
 Java LTS 버전별(8, 11, 17, 21, 25) 핵심 기능과 Spring/Spring Boot에서 어떻게 활용되는지 정리한다.

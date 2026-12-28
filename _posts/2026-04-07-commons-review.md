@@ -1,7 +1,7 @@
 ---
 layout: post
 title: Commons 라이브러리 코드 리뷰 가이드
-tags: [ kotlin, spring-boot, review ]
+tags: [ kotlin, spring, review ]
 ---
 
 

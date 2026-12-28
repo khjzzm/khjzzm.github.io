@@ -1,5 +1,6 @@
-{%- assign words = include.content | strip_html | number_of_words -%}
-{%- assign reading_time = words | divided_by: 50 -%}
+{%- comment -%} 한국어 기준: 공백 제외 글자 수 / 분당 500자, 올림 {%- endcomment -%}
+{%- assign chars = include.content | strip_html | strip_newlines | remove: " " | size -%}
+{%- assign reading_time = chars | plus: 499 | divided_by: 500 -%}
 {%- if reading_time < 1 -%}
   {%- assign reading_time = 1 -%}
 {%- endif -%}

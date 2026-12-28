@@ -1,7 +1,7 @@
 ---
 layout: post
 title: Jenkins + Nx 모노레포 CI/CD 파이프라인 완전 가이드
-tags: [ jenkins, nx, ci-cd, kubernetes, gradle ]
+tags: [ jenkins, devops, kubernetes, gradle ]
 ---
 
 ## 모노레포에서 CI/CD가 복잡해지는 이유

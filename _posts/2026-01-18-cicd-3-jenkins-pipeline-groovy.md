@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "[Part 3] Jenkins Pipeline 기초 - Groovy와 Pipeline 문법"
-tags: [ jenkins, groovy, devops ]
+tags: [ jenkins, devops ]
 ---
 
 > **CI/CD 학습 시리즈**

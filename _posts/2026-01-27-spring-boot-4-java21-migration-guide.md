@@ -1,7 +1,7 @@
 ---
 layout: post
 title: Spring Boot 4 + Java 21 + Kotlin 2 마이그레이션 및 도입 가이드
-tags: [ spring, java, gradle, kotlin, jackson ]
+tags: [ spring, java, gradle, kotlin ]
 ---
 
 Spring Boot 2.x에서 4.x로, Java 8에서 21로 업그레이드하면서 겪은 마이그레이션 경험을 정리했다.

@@ -1,7 +1,7 @@
 ---
 layout: post
 title: Spring 데이터 접근 계층 비교 - JPA, jOOQ, R2DBC, WebFlux, Coroutine 조합 가이드
-tags: [ spring, jpa, jooq, r2dbc, webflux, kotlin, coroutine ]
+tags: [ spring, jpa, jooq, webflux, kotlin ]
 ---
 
 Spring 애플리케이션에서 DB에 접근하는 방식은 여러 가지다.

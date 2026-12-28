@@ -7,7 +7,7 @@
     </div>
     {% if page.custom_js %}
       {% for js_file in page.custom_js %}
-        <script type="text/javascript" src="{{ site.baseurl }}/assets/js/{{ js_file }}.js"></script>
+        <script type="text/javascript" src="{{ js_file | prepend: '/assets/js/' | append: '.js' | relative_url }}"></script>
       {% endfor %}
     {% endif %}
   </body>

@@ -1,7 +1,7 @@
 ---
 layout: post
 title: 승인 / 매입 API 분리 설계 기록 — 카드사 기반 하드코딩을 사용자 선택 구조로
-tags: [ architecture, api-design, refactoring, postgresql ]
+tags: [ architecture, refactoring, postgresql ]
 ---
 
 외부 스크래핑 API 에는 **"승인내역 조회"** 와 **"매입내역 조회"** 두 엔드포인트가 있다. 우리 서비스는 그동안 **특정 카드사만 매입** 을 쓰고 나머지는 전부 승인을 쓰는 형태로 yml 설정에 하드코딩되어 있었는데, 이걸 **카드 등록 시점에 사용자가 수집 타입을 선택** 하는 구조로 전환한다. 이 글은 그 과정에서 내린 설계 결정의 기록이다.
