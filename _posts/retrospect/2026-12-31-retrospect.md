@@ -21,10 +21,10 @@ title: 사진으로 보는 2026년
 ![4](https://khjzzm.github.io/assets/image/2026/04-2.jpg)
 ## 5월
 ![5](https://khjzzm.github.io/assets/image/2026/05-1.jpg)
+![5](https://khjzzm.github.io/assets/image/2026/05-2.jpg)
 ## 6월
 ![6](https://khjzzm.github.io/assets/image/2026/06-1.jpg)
 ![6](https://khjzzm.github.io/assets/image/2026/06-2.jpg)
-![6](https://khjzzm.github.io/assets/image/2026/06-3.jpg)
 ## 7월
 ![7](https://khjzzm.github.io/assets/image/2026/07-1.jpg)
 ![7](https://khjzzm.github.io/assets/image/2026/07-2.jpg)
@@ -38,6 +38,7 @@ title: 사진으로 보는 2026년
 ![9](https://khjzzm.github.io/assets/image/2026/09-2.jpg)
 ![9](https://khjzzm.github.io/assets/image/2026/09-3.jpg)
 ![9](https://khjzzm.github.io/assets/image/2026/09-4.jpg)
+![9](https://khjzzm.github.io/assets/image/2026/09-5.jpg)
 ## 10월
 ![10](https://khjzzm.github.io/assets/image/2026/10-1.jpg)
 ![10](https://khjzzm.github.io/assets/image/2026/10-2.jpg)
