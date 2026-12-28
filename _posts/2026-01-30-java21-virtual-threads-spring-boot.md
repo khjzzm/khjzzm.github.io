@@ -226,7 +226,6 @@ fun process() {
 ### 멀티스레드 배치로 효과 극대화
 
 ```java
-
 @Bean
 public Step step() {
 	return stepBuilder.get("step")

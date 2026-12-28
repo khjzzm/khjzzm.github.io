@@ -30,6 +30,8 @@ plugins:
 
 exclude:
   - README.md
+  - CLAUDE.md
+  - no-style-please.gemspec
   - node_modules
   - Gemfile
   - Gemfile.lock

@@ -461,7 +461,7 @@ public boolean hasTicket() {
 - **운영 편의성**: 오류 로그로 문제 상황 빠른 파악
 - **확장성**: 새로운 이벤트 추가 시 동일한 패턴 적용 가능
 
-#### 3-3. 헬퍼 메소드들 - 응답 객체 생성
+### 헬퍼 메소드들 - 응답 객체 생성
 ```java
 // 응답 객체 생성
 private ResVO<AttendanceStatusResponse> createResponse(AttendanceType attendanceType) {

@@ -27,6 +27,8 @@ tags: [ gradle, kotlin, devops ]
 9. [학습 로드맵](#9-학습-로드맵)
 10. [전체 흐름 요약](#10-전체-흐름-요약)
 
+부록: [주요 유틸리티 클래스](#부록-주요-유틸리티-클래스)
+
 ---
 
 ## 1. 프로젝트 개요
@@ -2993,23 +2995,6 @@ app-builder-gradle-plugin/src/main/kotlin/com/example/plugins/gradle/
 
 ---
 
-## 부록: 주요 유틸리티 클래스
-
-| 클래스                       | 역할                               |
-|---------------------------|----------------------------------|
-| `GitUtils`                | Git 명령어 실행, 커밋 정보 수집             |
-| `ModuleDiscoveryUtils`    | settings.gradle 파싱해서 모듈 목록 추출    |
-| `DockerfileUtils`         | Dockerfile 존재 여부로 타입(app/lib) 결정 |
-| `LanguageDetectionUtils`  | Dockerfile/빌드파일로 언어 감지           |
-| `DependencyAnalysisUtils` | Git diff + 의존성 전파로 변경 모듈 감지      |
-| `VersionCalculationUtils` | Universal 버전 파싱/비교/증가            |
-| `GitTagUtils`             | Git 태그에서 버전 추출                   |
-| `ModuleVersionUtils`      | build.gradle에서 버전 추출/업데이트        |
-| `BuildCommandGenerator`   | 언어별 buildctl 명령어 생성              |
-| `JsonUtil`                | BuildInfo를 JSON으로 읽기/쓰기          |
-
----
-
 ## 10. 전체 흐름 요약
 
 개발자가 코드를 푸시하면 배포까지 어떻게 진행되는지 한눈에 보는 흐름이다.
@@ -3098,3 +3083,20 @@ app-builder-gradle-plugin/src/main/kotlin/com/example/plugins/gradle/
 │                                                                             │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
+
+---
+
+## 부록: 주요 유틸리티 클래스
+
+| 클래스                       | 역할                               |
+|---------------------------|----------------------------------|
+| `GitUtils`                | Git 명령어 실행, 커밋 정보 수집             |
+| `ModuleDiscoveryUtils`    | settings.gradle 파싱해서 모듈 목록 추출    |
+| `DockerfileUtils`         | Dockerfile 존재 여부로 타입(app/lib) 결정 |
+| `LanguageDetectionUtils`  | Dockerfile/빌드파일로 언어 감지           |
+| `DependencyAnalysisUtils` | Git diff + 의존성 전파로 변경 모듈 감지      |
+| `VersionCalculationUtils` | Universal 버전 파싱/비교/증가            |
+| `GitTagUtils`             | Git 태그에서 버전 추출                   |
+| `ModuleVersionUtils`      | build.gradle에서 버전 추출/업데이트        |
+| `BuildCommandGenerator`   | 언어별 buildctl 명령어 생성              |
+| `JsonUtil`                | BuildInfo를 JSON으로 읽기/쓰기          |

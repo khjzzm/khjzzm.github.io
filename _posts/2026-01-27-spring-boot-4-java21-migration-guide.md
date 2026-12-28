@@ -324,7 +324,6 @@ protected Isolation getIsolationLevelForCreate() {
 ### 데이터베이스별 권장 설정
 
 ```java
-
 @Override
 protected Isolation getIsolationLevelForCreate() {
 	String dbName = getDatabaseProductName();
@@ -477,7 +476,6 @@ root.properties().forEach(entry -> {
 #### 속성 순서 유지
 
 ```java
-
 @JsonPropertyOrder({"id", "name", "createdAt", "updatedAt"})
 public class User {
 }

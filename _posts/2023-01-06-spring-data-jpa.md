@@ -53,7 +53,6 @@ tags: [spring, jpa]
 ## JavaConfig 설정- 스프링 부트 사용시 생략 가능
 
 ~~~java
-
 @Configuration
 @EnableJpaRepositories(basePackages = "jpabook.jpashop.repository")
 public class AppConfig {
@@ -187,7 +186,6 @@ List<Member> findByUsername(String name); //컬렉션
 
 **순수 JPA 페이징과 정렬**
 ~~~java
-
 public List<Member> findByPage(int age,int offset,int limit){
     return em.createQuery("select m from Member m where m.age = :age order by m.username desc")
         .setParameter("age",age)

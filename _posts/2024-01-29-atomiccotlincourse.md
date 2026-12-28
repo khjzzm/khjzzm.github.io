@@ -4,6 +4,7 @@ title: Jetbrains Academy Kotlin (AtomicKotlin)
 tags: [kotlin]
 ---
 
+JetBrains Academy의 Atomic Kotlin 과정을 따라 하며 작성한 예제 코드 모음.
 
 ~~~kotlin
 fun main(){

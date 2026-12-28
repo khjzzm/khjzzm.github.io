@@ -264,7 +264,6 @@ Auto-Configuration의 핵심은 `@Conditional` 계열 어노테이션이다. "�
 ### 실제 DataSourceAutoConfiguration 코드
 
 ```java
-
 @AutoConfiguration(before = SqlInitializationAutoConfiguration.class)
 @ConditionalOnClass({DataSource.class, EmbeddedDatabaseType.class})
 @ConditionalOnMissingBean(type = "io.r2dbc.spi.ConnectionFactory")
@@ -381,7 +380,6 @@ my-spring-boot-starter/
 **Properties 클래스:**
 
 ```java
-
 @ConfigurationProperties(prefix = "my.notification")
 public class NotificationProperties {
 	private boolean enabled = true;
@@ -394,7 +392,6 @@ public class NotificationProperties {
 **Auto-Configuration 클래스:**
 
 ```java
-
 @AutoConfiguration
 @ConditionalOnClass(NotificationService.class)
 @EnableConfigurationProperties(NotificationProperties.class)

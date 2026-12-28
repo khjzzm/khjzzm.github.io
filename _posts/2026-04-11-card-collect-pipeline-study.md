@@ -519,7 +519,6 @@ Collect/IntegrateJob 은 `chunk(1)` 이라 카드 한 장씩 처리한다.
 ##### EnqueueJob — Processor 가 진짜 일하는 유일한 케이스
 
 ```java
-
 @Bean
 public ItemProcessor<AvailableCard, CollectQueueForEnqueue> enqueueStepProcessor(
         CardProperties cardProperties,
@@ -543,7 +542,6 @@ public ItemProcessor<AvailableCard, CollectQueueForEnqueue> enqueueStepProcessor
 ##### CollectJob — Processor 가 거의 아무것도 안 함
 
 ```java
-
 @Bean
 public ItemProcessor<CollectQueue, CollectResult> collectStepProcessor() {
     return collectQueue -> CollectResult.of(this.appName, collectQueue);
@@ -698,7 +696,6 @@ POST /api/cards
 **수정 (Modify)**
 
 ```java
-
 @Transactional
 public Card modifyCard(Session session, int cardSeq, CardModifyDto dto) {
     Card card = getCard(cardSeq);
@@ -723,7 +720,6 @@ public Card modifyCard(Session session, int cardSeq, CardModifyDto dto) {
 **정지 (Stop)**
 
 ```java
-
 @Transactional
 public Map<Integer, Boolean> stopCards(Session session, List<Integer> cardSeqs) {
     for (Integer cardSeq : cardSeqs) {
@@ -747,7 +743,6 @@ public Map<Integer, Boolean> stopCards(Session session, List<Integer> cardSeqs) 
 **복구 (Recover)**
 
 ```java
-
 @Transactional
 public Map<Integer, Boolean> recoverCards(Session session, List<Integer> cardSeqs) {
     for (Integer cardSeq : cardSeqs) {
@@ -1219,7 +1214,7 @@ DowntimeVo downtimeVo = downtimeChecker.getDowntimeVo("COMPANY_B");
 > 💡 **기간 분할이 더 긴 경우 예시**: 만약 range 가 20일이면 (예: 2026-03-24 ~ 2026-04-13), 7일 split 이 작동해서 3개 파티션으로 쪼개진다 —
 `[04-07~04-13]`, `[03-31~04-06]`, `[03-24~03-30]`. 각 파티션마다 외부 API 를 한 번씩 호출한다. 카드사마다 한 번에 조회 가능한 기간이 제한적이어서 이런 분할이 필요.
 
-```java
+```text
 // [3] 외부 API 호출 루프 (이번엔 1번만)
 for (partition : [[2026-04-10, 2026-04-13]]) {
     result = externalApiService.getApprovalHistories(
@@ -2270,7 +2265,7 @@ approval_histories  ──── IntegrateJob 이 읽음 ─┼── Compare �
 
 ##### Step 3 — Writer 3: ⭐ Compare 로직 (3단계)
 
-```java
+```text
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // Phase 1: temp 순회하며 olds 매칭
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -2343,7 +2338,7 @@ for (ah : targets) {
 
 ##### Step 7 — Writer 7: RegisterNewApprovalHistories — 실제 INSERT
 
-```java
+```text
 // 시퀀스 3개 한 번에 가져오기
 seqs = mapper.getApprovalHistorySeqs(3);  // [7001, 7002, 7003]
 for (i : 0..2) {

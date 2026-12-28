@@ -166,7 +166,6 @@ JVM이 똑똑하기 때문이다. 단일 스레드에서 `synchronized`를 감�
 ### 지역 변수는 스레드마다 별도다
 
 ```java
-
 @RestController
 public class UserController {
 
@@ -205,7 +204,6 @@ public class UserController {
 일반적인 Spring 빈을 보면:
 
 ```java
-
 @Service
 public class UserService {
 
@@ -227,7 +225,6 @@ public class UserService {
 ### 위험해지는 순간 — 빈에 바뀌는 값을 두는 것
 
 ```java
-
 @Service
 public class UserService {
 
@@ -259,7 +256,6 @@ getLastAccessed() → Kim? Lee? Park? 모른다
 ### 1. 인메모리 캐시 — HashMap은 스레드 불안전
 
 ```java
-
 @Service
 public class ExchangeRateService {
 
@@ -291,7 +287,6 @@ private Map<String, BigDecimal> cache = new ConcurrentHashMap<>();
 ### 2. 공유 리스트 — ArrayList는 스레드 불안전
 
 ```java
-
 @Component
 public class EventCollector {
 
@@ -312,7 +307,6 @@ private final Queue<Event> events = new ConcurrentLinkedQueue<>();
 ### 3. 날짜 포맷 — SimpleDateFormat은 스레드 불안전
 
 ```java
-
 @Service
 public class ReportService {
 
@@ -333,7 +327,6 @@ private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("
 ### 4. 지연 초기화
 
 ```java
-
 @Service
 public class ConfigService {
 

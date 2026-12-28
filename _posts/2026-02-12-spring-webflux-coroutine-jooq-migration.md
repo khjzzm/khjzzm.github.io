@@ -701,7 +701,6 @@ Worker Thread가 blocking되면 이벤트 루프가 멈추고 전체 처리량�
 Spring MVC와 거의 동일한 코드. 반환 타입만 `Mono`/`Flux`로 감싼다.
 
 ```java
-
 @RestController
 @RequestMapping("/api/faxes")
 public class FaxController {
@@ -728,7 +727,6 @@ public class FaxController {
 Router + Handler 방식으로 함수형 스타일로 라우팅을 정의한다.
 
 ```java
-
 @Configuration
 public class FaxRouter {
 

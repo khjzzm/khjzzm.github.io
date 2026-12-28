@@ -314,7 +314,7 @@ DELETE FROM Comments WHERE comment_id = 6;
 #### 경로 열거
 경로 열거 방법에서는 일련의 조상을 각 노드의 속성으로 저장해 이를 해결한다.
 Comments 테이블에 parent_id 칼럼 대신, 긴 VARCHAR 타입의 path란 칼럼을 정의한다.
-이 칼럼에 저장되는 문자열은 트리의 꼭대기부터 현재 행까지 내려오는 조상의 나열로, UNIX 경로와 비슷하다. 심지어' '를 구분자로 사용해도 된다.
+이 칼럼에 저장되는 문자열은 트리의 꼭대기부터 현재 행까지 내려오는 조상의 나열로, UNIX 경로와 비슷하다. 심지어 '/'를 구분자로 사용해도 된다.
 
 ~~~sql
 CREATE TABLE Comments (
@@ -379,12 +379,12 @@ WHERE comment_id = LAST_INSERT_ID();
 컨텐트 관리 데이터베이스에, 웹 사이트에 공개할 기사를 저장했다. 기사 테이블과 태그 테이블 사이의 다대다 관계를 위해 교차 테이블을 사용했다.
 ~~~sql
 CREATE TABLE ArticleTags (
-id article_id tag_id FOREIGN KEY FOREIGN KEY
+    id SERIAL PRIMARY KEY,
+    article_id BIGINT UNSIGNED NOT NULL,
+    tag_id BIGINT UNSIGNED NOT NULL,
+    FOREIGN KEY (article_id) REFERENCES Articles (id),
+    FOREIGN KEY (tag_id) REFERENCES Tags (id)
 );
-SERIAL PRIMARY KEY,
-BIGINT UNSIGNED NOT NULL,
-BIGINT UNSIGNED NOT NULL,
-(article_id) REFERENCES Articles (id), (tag_id) REFERENCES Tags (id)
 ~~~
 그러나 특정 태그가 달린 기사 수를 세는 쿼리에서 잘못된 결과가 나오고 있었다. 그는 "경제" 태그가 달린 기사가 다섯 개라는 것을 알고 있었지만, 쿼리를 실행하면 일곱 개로 나왔다.
 
@@ -432,13 +432,11 @@ PK는 특정한 bug_id와 product_id 값의 조합이 테이블 안에서 한 �
 그러나 id 칼럼을 PK로 사용하는 경우에는 유일해야 하는 두 칼럼에 제약조건이 적용되지 않는다.
 ~~~sql
 CREATE TABLE BugsProducts (
-    id,
-    bug_id product_id FOREIGN KEY FOREIGN KEY,
-    SERIAL PRIMARY KEY,
-    BIGINT UNSIGNED NOT,
-    BIGINT UNSIGNED NOT,
-    (bug_id) REFERENCES,
-    (product_id) REFERENCES Products(product_id),
+    id SERIAL PRIMARY KEY,
+    bug_id BIGINT UNSIGNED NOT NULL,
+    product_id BIGINT UNSIGNED NOT NULL,
+    FOREIGN KEY (bug_id) REFERENCES Bugs(bug_id),
+    FOREIGN KEY (product_id) REFERENCES Products(product_id)
 );
 INSERT INTO BugsProducts (bug_id, product_id)
 VALUES (1234, 1), (1234, 1), (1234, 1); -- 중복이 허용됨

@@ -480,7 +480,6 @@ http -v GET ":8080/hello?name=Spring"
 ### 애노테이션 매핑 정보 사용
 
 ~~~java
-
 @RequestMapping
 public class HelloController {
 
@@ -537,7 +536,6 @@ http -v GET ":8080/hello?name=Spring"
 ### 자바코드 구성 정보 사용
 
 ~~~java
-
 @Configuration
 public class BootApplication {
     public HelloController helloController(HelloService helloService) {
@@ -572,7 +570,6 @@ public class BootApplication {
 ### @Component 스캔
 
 ~~~java
-
 @Configuration
 @ComponentScan
 public class BootApplication {
@@ -600,7 +597,6 @@ public class BootApplication {
 ~~~
 
 ~~~java
-
 @RequestMapping
 @Component
 public class HelloController {
@@ -620,7 +616,6 @@ public class HelloController {
 ~~~
 
 ~~~java
-
 @Component
 public class SimpleHelloService implements HelloService {
     @Override

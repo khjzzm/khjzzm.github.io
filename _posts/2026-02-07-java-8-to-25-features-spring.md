@@ -641,7 +641,6 @@ try (var scope = StructuredTaskScope.open()) {
 **Spring에서의 활용:**
 
 ```java
-
 @Service
 public class DashboardService {
 

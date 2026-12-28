@@ -49,7 +49,6 @@ Web Layer와 Data Access Layer의 조합이 핵심이다. blocking끼리, non-bl
 **ORM(Object-Relational Mapping)**. 객체와 테이블을 매핑한다.
 
 ```java
-
 @Entity
 @Table(name = "fax")
 public class Fax {
@@ -196,7 +195,6 @@ Spring MVC → JPA/Hibernate → JDBC → DB
 ```
 
 ```java
-
 @RestController
 @RequiredArgsConstructor
 public class FaxController {
@@ -223,7 +221,6 @@ Spring MVC → jOOQ (SQL 생성) → JDBC (실행) → DB
 ```
 
 ```java
-
 @RestController
 @RequiredArgsConstructor
 public class FaxController {
@@ -268,7 +265,6 @@ WebFlux → R2DBC → DB
 ```
 
 ```java
-
 @RestController
 @RequiredArgsConstructor
 public class FaxController {
@@ -309,7 +305,6 @@ WebFlux → jOOQ (SQL 생성) → R2DBC (실행) → DB
 ```
 
 ```java
-
 @RestController
 @RequiredArgsConstructor
 public class FaxController {
