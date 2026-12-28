@@ -4,8 +4,6 @@ title: JPA fetch join 과 pagination
 tags: [jpa]
 ---
 
-# JPA N+1 문제와 Fetch Join, 페이지네이션 완벽 가이드
-
 ## 목차
 1. [N+1 문제의 이해](#1-n1-문제의-이해)
 2. [Fetch Join의 원리와 한계](#2-fetch-join의-원리와-한계)  

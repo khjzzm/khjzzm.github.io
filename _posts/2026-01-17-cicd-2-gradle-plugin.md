@@ -2302,4 +2302,4 @@ greeting {
 
 ### 예제
 
-- [Gradle Plugin Samples](https://github.com/gradle/gradle/tree/master/subprojects/docs/src/samples)
+- [Gradle 문서 예제 코드 (snippets)](https://github.com/gradle/gradle/tree/master/platforms/documentation/docs/src/snippets)

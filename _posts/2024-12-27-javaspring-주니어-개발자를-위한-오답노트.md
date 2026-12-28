@@ -71,6 +71,7 @@ Procedure "In different programming languages, a subroutine may be called a rout
 - 번외. 생성자는 가급적 두개의 역할만 해야합니다
   - 값을 검증합니다.
   - 값을 할당합니다.
+
   ~~~java
   class UserInfo {
     private final long id;

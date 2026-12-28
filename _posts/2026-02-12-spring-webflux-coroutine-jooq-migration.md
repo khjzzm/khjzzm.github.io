@@ -4,11 +4,9 @@ title: Spring Reactive Programming - 기초부터 실전 마이그레이션까�
 tags: [ spring, kotlin, database, architecture, performance ]
 ---
 
-# fax-reactive 학습 노트
+### 목차
 
-## 목차
-
-### Part 1: 이론 — Reactive Programming 기초
+#### Part 1: 이론 — Reactive Programming 기초
 
 - [1. 동기(Synchronous) 모델의 한계](#1-동기synchronous-모델의-한계)
 - [2. Reactive Programming이란](#2-reactive-programming이란)
@@ -19,12 +17,12 @@ tags: [ spring, kotlin, database, architecture, performance ]
 - [7. Kotlin Coroutine과 WebFlux](#7-kotlin-coroutine과-webflux)
 - [8. 전체 기술 스택 조감도](#8-전체-기술-스택-조감도)
 
-### Part 2: 마이그레이션 계획
+#### Part 2: 마이그레이션 계획
 
 - [9. 실전: Spring MVC → WebFlux 마이그레이션](#9-실전-spring-mvc--webflux-마이그레이션)
 - [10. 정리](#10-정리)
 
-### Part 3: 실전 구현 — fax-reactive 모듈
+#### Part 3: 실전 구현 — fax-reactive 모듈
 
 - [11. 비동기 디버깅 + 리액티브의 미래](#11-비동기-디버깅--리액티브의-미래)
 - [12. 모듈 구조 & 기술 스택](#12-모듈-구조--기술-스택)
@@ -45,13 +43,13 @@ tags: [ spring, kotlin, database, architecture, performance ]
 - [27. Global Error Handling — @ControllerAdvice](#27-global-error-handling--controlleradvice)
 - [28. WebClient — 외부 API 호출](#28-webclient--외부-api-호출)
 
-### 부록
+#### 부록
 
 - [FIXME: commons-util로 공통 모듈 추출](#fixme-commons-util로-공통-모듈-추출)
 
 ---
 
-# Part 1: 이론 — Reactive Programming 기초
+## Part 1: 이론 — Reactive Programming 기초
 
 Spring MVC로 충분히 잘 동작하는 서비스가 있다. 그런데 왜 Reactive로 전환하려는 걸까?
 이 글에서는 Reactive Programming의 근본적인 동기부터 시작해서, Reactive Streams 표준, Project Reactor, Spring WebFlux, R2DBC, Kotlin Coroutine까지 하나씩 짚어본다.
@@ -59,9 +57,9 @@ Spring MVC로 충분히 잘 동작하는 서비스가 있다. 그런데 왜 Reac
 
 ---
 
-## 1. 동기(Synchronous) 모델의 한계
+### 1. 동기(Synchronous) 모델의 한계
 
-### Thread-per-Request 모델
+#### Thread-per-Request 모델
 
 Spring MVC의 기본 동작 방식은 단순하다. 요청 하나에 스레드 하나를 배정한다.
 
@@ -76,7 +74,7 @@ Spring MVC의 기본 동작 방식은 단순하다. 요청 하나에 스레드 �
 
 Tomcat의 기본 스레드 풀은 200개다. 201번째 요청부터는 앞선 스레드가 반환될 때까지 줄을 서야 한다.
 
-### 스레드는 뭘 하고 있나?
+#### 스레드는 뭘 하고 있나?
 
 문제는 스레드가 **바쁜 게 아니라 기다리고 있다**는 것이다.
 
@@ -96,7 +94,7 @@ Thread-1의 시간표:
 스레드의 99.5%는 **I/O 대기** 시간이다. 스레드가 200개라는 건 동시에 200개의 I/O를 기다리면서 메모리를 점유하고 있다는 뜻이다.
 스레드 하나당 약 1MB의 스택 메모리를 소비하므로, 200개면 200MB가 대기 상태에 묶인다.
 
-### Blocking I/O가 병목인 이유
+#### Blocking I/O가 병목인 이유
 
 ```
 Blocking I/O                          Non-blocking I/O
@@ -110,14 +108,14 @@ Thread-200: (스레드 풀 한계)            소수의 스레드로 수천 개 
 
 Blocking I/O에서 스레드는 `socket.read()`를 호출하면 데이터가 올 때까지 멈춘다. 이 멈춤이 동시 처리 능력의 병목이 된다.
 
-### C10K 문제
+#### C10K 문제
 
 1999년 Dan Kegel이 제기한 문제다. "한 대의 서버에서 1만 개의 동시 접속을 어떻게 처리할 것인가?"
 Thread-per-request로는 1만 개 스레드가 필요하고, 이는 메모리와 컨텍스트 스위칭 비용으로 인해 현실적이지 않다.
 
 이 문제의 해결책이 **이벤트 기반 I/O** (epoll, kqueue)이고, 이를 프로그래밍 모델로 추상화한 것이 **Reactive Programming**이다.
 
-### Virtual Thread는 답이 아닌가?
+#### Virtual Thread는 답이 아닌가?
 
 Java 21의 Virtual Thread는 이 문제를 다른 방식으로 해결한다.
 스레드를 가볍게 만들어서 수십만 개를 생성해도 부담이 없게 한다.
@@ -131,9 +129,9 @@ Reactive:       스레드를 적게 쓰자 (이벤트 루프 모델)
 
 ---
 
-## 2. Reactive Programming이란
+### 2. Reactive Programming이란
 
-### 정의
+#### 정의
 
 > 비동기 데이터 스트림을 선언적으로 조합하여 처리하는 프로그래밍 패러다임
 
@@ -143,7 +141,7 @@ Reactive:       스레드를 적게 쓰자 (이벤트 루프 모델)
 - **데이터 스트림**: 단일 값이 아니라 시간에 따라 흐르는 데이터 시퀀스를 다룬다
 - **선언적 조합**: 데이터를 어떻게(how) 처리할지 명령하지 않고, 무엇을(what) 할지 선언한다
 
-### 명령형 vs 선언형(Reactive)
+#### 명령형 vs 선언형(Reactive)
 
 ```java
 // 명령형 (Imperative) - 어떻게 하는지를 기술
@@ -182,7 +180,7 @@ toUpperCase())
 subscribe(results::add);
 ```
 
-### Observer 패턴에서 Reactive로
+#### Observer 패턴에서 Reactive로
 
 Reactive는 GoF의 Observer 패턴을 발전시킨 것이다.
 
@@ -200,7 +198,7 @@ Reactive Streams
 └── request(n) ← 배압(backpressure) 추가
 ```
 
-### Backpressure (배압)
+#### Backpressure (배압)
 
 생산자가 소비자보다 빠르면 어떻게 되나?
 
@@ -219,7 +217,7 @@ Consumer:  ──[1]──[2]──[3]──"3개 더 줘" (request(3))
 
 `Subscription.request(n)` 으로 소비자가 처리할 수 있는 만큼만 요청한다. 이것이 Reactive Streams에서 가장 중요한 기능이다.
 
-### Reactive Manifesto
+#### Reactive Manifesto
 
 Reactive 시스템이 갖춰야 할 4가지 특성:
 
@@ -242,9 +240,9 @@ Reactive 시스템이 갖춰야 할 4가지 특성:
 
 ---
 
-## 3. Reactive Streams 표준
+### 3. Reactive Streams 표준
 
-### 4개 인터페이스가 전부다
+#### 4개 인터페이스가 전부다
 
 Reactive Streams는 JVM에서의 비동기 스트림 처리를 위한 **표준 스펙**이다.
 인터페이스 4개가 전부이고, 나머지는 전부 이 위에 쌓은 것이다.
@@ -275,7 +273,7 @@ public interface Processor<T, R> extends Subscriber<T>, Publisher<R> {
 }
 ```
 
-### 구독 흐름
+#### 구독 흐름
 
 ```
 Publisher                    Subscriber
@@ -311,7 +309,7 @@ Publisher                    Subscriber
 - `onError`와 `onComplete`는 **터미널 시그널** — 둘 중 하나만, 한 번만 호출된다
 - `subscribe()` 전까지 아무 일도 일어나지 않는다 (**lazy**)
 
-### Java 9 Flow API
+#### Java 9 Flow API
 
 Java 9부터 `java.util.concurrent.Flow`에 동일한 인터페이스가 포함되었다.
 
@@ -325,7 +323,7 @@ java.util.concurrent.Flow.Publisher
 // 둘은 1:1 대응, Flow.Publisher 어댑터로 변환 가능
 ```
 
-### 구현체 비교
+#### 구현체 비교
 
 | 구현체                 | 핵심 타입                              | 특징                     | 선택한 프레임워크          |
 |---------------------|------------------------------------|------------------------|--------------------|
@@ -337,9 +335,9 @@ Spring을 쓴다면 선택지는 **Project Reactor**다.
 
 ---
 
-## 4. Project Reactor 핵심
+### 4. Project Reactor 핵심
 
-### Mono와 Flux
+#### Mono와 Flux
 
 Reactor의 핵심 타입 두 가지:
 
@@ -369,11 +367,11 @@ fax.
 subscribe(System.out::println);  // 이 시점에 실행
 ```
 
-### 주요 연산자
+#### 주요 연산자
 
 Reactor의 강점은 풍부한 연산자로 데이터 파이프라인을 선언적으로 구성할 수 있다는 것이다.
 
-#### 변환 (Transformation)
+##### 변환 (Transformation)
 
 ```java
 // map - 동기 변환 (1:1)
@@ -414,7 +412,7 @@ map:     T → R              (동기 변환)
 flatMap: T → Mono<R>        (비동기 변환, 다른 리액티브 호출과 연결)
 ```
 
-#### 필터링 (Filtering)
+##### 필터링 (Filtering)
 
 ```java
 Flux.fromIterable(faxList)
@@ -434,7 +432,7 @@ take(10)                                  // 처음 10개만
 skip(5)                                   // 처음 5개 건너뛰기
 ```
 
-#### 조합 (Combining)
+##### 조합 (Combining)
 
 ```java
 // zip - 두 소스를 1:1로 결합
@@ -467,7 +465,7 @@ switchIfEmpty(Mono.error(new FaxNotFoundException(seq)));
 concat(recentFaxes, archiveFaxes);  // 첫 번째가 끝나면 두 번째 시작
 ```
 
-### 에러 처리
+#### 에러 처리
 
 ```java
 faxRepository.findById(seq)
@@ -500,7 +498,7 @@ doOnError(e ->log.
 error("에러 발생",e));
 ```
 
-### Scheduler와 스레드 제어
+#### Scheduler와 스레드 제어
 
 Reactor는 기본적으로 `subscribe()`를 호출한 스레드에서 실행된다.
 스레드를 전환하려면 Scheduler를 사용한다.
@@ -547,7 +545,7 @@ subscribeOn: 구독(소스)의 실행 스레드를 지정 — 체인 전체에 �
 publishOn:   이후 연산자의 실행 스레드를 전환 — 지정 위치부터만 영향
 ```
 
-### Cold vs Hot Publisher
+#### Cold vs Hot Publisher
 
 ```java
 // Cold Publisher - 구독할 때마다 새로 시작 (기본)
@@ -590,7 +588,7 @@ tryEmitNext("world");  // A: world, B: world (B는 hello를 못 받음)
 | **Cold** | DVD (각자 처음부터 재생) | 구독마다 독립 실행, DB 쿼리/HTTP 요청 |
 | **Hot**  | 라이브 방송 (시청 시점부터) | 모든 구독자가 같은 데이터 공유         |
 
-### collectList() 안 쓰는 경우 — SSE (Server-Sent Events)
+#### collectList() 안 쓰는 경우 — SSE (Server-Sent Events)
 
 일반 REST API는 **"요청 1번 → 응답 1번"** 으로 끝난다:
 
@@ -618,7 +616,7 @@ SSE는 **"요청 1번 → 응답 N번 (계속 흘려보냄)"** 이다:
 
 HTTP 연결을 **끊지 않고 열어둔 채** 데이터가 준비되는 대로 1건씩 보낸다.
 
-#### REST API vs SSE 비교
+##### REST API vs SSE 비교
 
 |              | REST API           | SSE (Server-Sent Events)   |
 |--------------|--------------------|----------------------------|
@@ -628,7 +626,7 @@ HTTP 연결을 **끊지 않고 열어둔 채** 데이터가 준비되는 대로 
 | Content-Type | `application/json` | `text/event-stream`        |
 | 실시간          | X — 클라이언트가 폴링해야 함  | **O — 서버가 push**           |
 
-#### SSE 코드 예시
+##### SSE 코드 예시
 
 ```kotlin
 // REST API — 전부 모아서 한 번에 (현재 방식)
@@ -647,7 +645,7 @@ fun streamFaxes(): Flux<Fax> {
 }
 ```
 
-#### SSE 실제 사용 사례
+##### SSE 실제 사용 사례
 
 | 용도           | 설명                              |
 |--------------|---------------------------------|
@@ -659,7 +657,7 @@ fun streamFaxes(): Flux<Fax> {
 REST API로는 "팩스 발송 상태가 바뀌었는지" 알려면 클라이언트가 1초마다 반복 요청(폴링)해야 한다.
 SSE는 서버가 바뀌었을 때만 보내준다.
 
-#### 클라이언트 (JavaScript)
+##### 클라이언트 (JavaScript)
 
 ```javascript
 // REST API — 1초마다 반복 요청 (폴링)
@@ -680,7 +678,7 @@ eventSource.onmessage = (event) => {
 폴링: 바뀐 게 없어도 매초 요청 → 서버 부하.
 SSE: 서버가 변경사항이 있을 때만 전송 → 효율적.
 
-#### SSE vs WebSocket
+##### SSE vs WebSocket
 
 |        | SSE                  | WebSocket       |
 |--------|----------------------|-----------------|
@@ -691,11 +689,11 @@ SSE: 서버가 변경사항이 있을 때만 전송 → 효율적.
 
 팩스 상태 모니터링처럼 **서버 → 클라이언트 단방향**이면 SSE가 더 단순하고 적합하다.
 
-### delay() vs Thread.sleep() — 논블로킹 대기 vs 블로킹 대기
+#### delay() vs Thread.sleep() — 논블로킹 대기 vs 블로킹 대기
 
 둘 다 "1초 기다려"이지만 내부 동작이 완전히 다르다.
 
-#### Thread.sleep() — 블로킹
+##### Thread.sleep() — 블로킹
 
 ```
 스레드 A: [요청1 처리] → [sleep 1초 — 스레드 점유, 아무것도 못 함] → [나머지 처리]
@@ -706,7 +704,7 @@ SSE: 서버가 변경사항이 있을 때만 전송 → 효율적.
 
 스레드가 **잠자면서도 메모리를 차지**하고 있다. 요청이 100개면 스레드 100개가 전부 자고 있어야 한다.
 
-#### delay() — 논블로킹 (코루틴)
+##### delay() — 논블로킹 (코루틴)
 
 ```
 스레드 A: [요청1 처리] → [delay 시작 — 스레드 반환] → [요청2 처리] → [요청3 처리]
@@ -722,7 +720,7 @@ SSE: 서버가 변경사항이 있을 때만 전송 → 효율적.
 2. **스레드를 즉시 반환** (다른 일 처리 가능)
 3. 1초 후 타이머가 코루틴을 다시 이어서 실행
 
-#### 비유
+##### 비유
 
 |            | `Thread.sleep()`          | `delay()`               |
 |------------|---------------------------|-------------------------|
@@ -730,7 +728,7 @@ SSE: 서버가 변경사항이 있을 때만 전송 → 효율적.
 | 스레드        | 점유한 채 대기                  | 반환 후 대기                 |
 | 동시 100명 대기 | 스레드 100개 필요               | 스레드 1~2개로 충분            |
 
-#### 동시 요청 테스트 — 10초 대기
+##### 동시 요청 테스트 — 10초 대기
 
 ```
 Thread.sleep(10000):
@@ -746,7 +744,7 @@ WebFlux(Netty)는 기본 스레드가 **CPU 코어 수만큼**(보통 4~8개)밖
 `Thread.sleep()`으로 몇 개만 막히면 서버 전체가 마비되지만,
 `delay()`는 스레드를 돌려주므로 동시에 수천 개 요청이 와도 문제없다.
 
-#### 실제 코드 — SSE 엔드포인트의 delay
+##### 실제 코드 — SSE 엔드포인트의 delay
 
 ```kotlin
 // 나쁜 예 — 스레드 블로킹 (절대 쓰면 안 됨)
@@ -760,9 +758,9 @@ WebFlux(Netty)는 기본 스레드가 **CPU 코어 수만큼**(보통 4~8개)밖
 
 ---
 
-## 5. Spring WebFlux
+### 5. Spring WebFlux
 
-### 아키텍처
+#### 아키텍처
 
 ```
 Spring MVC                              Spring WebFlux
@@ -780,7 +778,7 @@ Servlet API                             Reactive Streams
   └── Filter/Interceptor                  └── WebFilter
 ```
 
-### Netty 이벤트 루프
+#### Netty 이벤트 루프
 
 ```
                     ┌─ Channel-1 (요청 A)
@@ -800,7 +798,7 @@ Worker Thread는 I/O 이벤트가 발생하면 처리하고, 없으면 다른 Ch
 Worker Thread가 blocking되면 이벤트 루프가 멈추고 전체 처리량이 급락한다.
 **WebFlux에서 blocking 호출은 치명적이다.**
 
-### Spring MVC vs WebFlux
+#### Spring MVC vs WebFlux
 
 | 항목       | Spring MVC                          | Spring WebFlux                      |
 |----------|-------------------------------------|-------------------------------------|
@@ -815,7 +813,7 @@ Worker Thread가 blocking되면 이벤트 루프가 멈추고 전체 처리량�
 | 장점       | 쉬움, 생태계 성숙, 디버깅 편리                  | 높은 동시성, 적은 리소스, 배압 제어               |
 | 단점       | 동시접속 많으면 스레드 고갈                     | 러닝커브, 디버깅 어려움, blocking 금지          |
 
-### Annotated Controller
+#### Annotated Controller
 
 Spring MVC와 거의 동일한 코드. 반환 타입만 `Mono`/`Flux`로 감싼다.
 
@@ -842,7 +840,7 @@ public class FaxController {
 }
 ```
 
-### Functional Endpoints
+#### Functional Endpoints
 
 Router + Handler 방식으로 함수형 스타일로 라우팅을 정의한다.
 
@@ -880,7 +878,7 @@ public class FaxHandler {
 
 실무에서는 **Annotated Controller**를 주로 사용한다. Spring MVC 개발자가 바로 적응할 수 있기 때문이다.
 
-### WebFlux를 선택해야 하는 경우
+#### WebFlux를 선택해야 하는 경우
 
 ```
 WebFlux가 유리한 경우:
@@ -898,9 +896,9 @@ MVC가 유리한 경우:
 
 ---
 
-## 6. R2DBC - Non-blocking 데이터베이스
+### 6. R2DBC - Non-blocking 데이터베이스
 
-### JDBC는 왜 blocking인가
+#### JDBC는 왜 blocking인가
 
 JDBC는 1997년에 만들어졌다. 당시에는 non-blocking I/O라는 개념 자체가 일반적이지 않았다.
 
@@ -918,7 +916,7 @@ next()){                              // blocking: 행 읽기 대기
 
 모든 호출이 스레드를 blocking한다. WebFlux의 이벤트 루프에서 JDBC를 호출하면 이벤트 루프가 멈춘다.
 
-### R2DBC란
+#### R2DBC란
 
 **Reactive Relational Database Connectivity** — JDBC의 non-blocking 버전이다.
 
@@ -965,7 +963,7 @@ get("title",String .class))
 subscribe(System.out::println);             // 이 시점에 실행
 ```
 
-### Spring Data R2DBC
+#### Spring Data R2DBC
 
 Spring Data의 Repository 패턴을 R2DBC에 적용한 것이다. JPA의 Repository와 거의 동일하게 사용한다.
 
@@ -995,7 +993,7 @@ faxRepository.
 deleteById(1L)                  // Mono<Void>
 ```
 
-### 지원 데이터베이스
+#### 지원 데이터베이스
 
 | DB         | R2DBC 드라이버                            |
 |------------|---------------------------------------|
@@ -1006,7 +1004,7 @@ deleteById(1L)                  // Mono<Void>
 | MS SQL     | `r2dbc-mssql` (공식)                    |
 | Oracle     | `oracle-r2dbc` (공식)                   |
 
-### R2DBC의 한계
+#### R2DBC의 한계
 
 - **JPA를 대체하지 않는다**: 엔티티 매핑, 지연 로딩, 변경 감지 같은 ORM 기능이 없다
 - **Spring Data R2DBC는 간단한 쿼리만**: 복잡한 조인, 동적 SQL에는 **jOOQ**를 함께 사용한다
@@ -1014,9 +1012,9 @@ deleteById(1L)                  // Mono<Void>
 
 ---
 
-## 7. Kotlin Coroutine과 WebFlux
+### 7. Kotlin Coroutine과 WebFlux
 
-### 왜 Coroutine인가
+#### 왜 Coroutine인가
 
 Reactor의 `Mono`/`Flux` 체인은 강력하지만 읽기 어렵다.
 
@@ -1057,7 +1055,7 @@ FaxSeqVo {
 
 Coroutine은 **동기 코드처럼 읽히지만 내부적으로 non-blocking**이다. Reactor의 `Mono`/`Flux`를 직접 다루지 않아도 된다.
 
-### suspend fun 기초
+#### suspend fun 기초
 
 ```kotlin
 // suspend fun = 일시 중단 가능한 함수
@@ -1077,7 +1075,7 @@ runBlocking { getFax(1L) }  // 테스트용
 launch { getFax(1L) }       // 비동기 실행
 ```
 
-### Coroutine ↔ Reactor 변환
+#### Coroutine ↔ Reactor 변환
 
 `kotlinx-coroutines-reactor` 라이브러리가 Reactor 타입과 Coroutine 사이의 브릿지를 제공한다.
 
@@ -1103,7 +1101,7 @@ val faxes = dsl.selectFrom(FAXES)
     .awaitList()                           // Publisher<Record> → List<Record>
 ```
 
-### withContext - Blocking I/O 격리
+#### withContext - Blocking I/O 격리
 
 WebFlux에서 Blocking 호출은 반드시 별도 디스패처로 격리해야 한다.
 
@@ -1127,7 +1125,7 @@ suspend fun moveFile(fax: Fax) {
 | `Dispatchers.IO`         | Blocking I/O (파일, JDBC) | 최대 64개 (확장 가능) |
 | `Dispatchers.Unconfined` | 호출 스레드에서 시작             | (사용 주의)        |
 
-### Flow vs Flux
+#### Flow vs Flux
 
 | 항목       | `Flow<T>` (Kotlin)       | `Flux<T>` (Reactor)      |
 |----------|--------------------------|--------------------------|
@@ -1150,11 +1148,11 @@ suspend fun processAll() {
 }
 ```
 
-### Coroutine 어댑터 — 전체 목록
+#### Coroutine 어댑터 — 전체 목록
 
 `kotlinx-coroutines-reactor` + `kotlinx-coroutines-reactive`에서 제공.
 
-#### Publisher → 값 (suspend 함수)
+##### Publisher → 값 (suspend 함수)
 
 | 어댑터                            | 결과   | empty일 때     | 2건 이상일 때 | 용도                     |
 |--------------------------------|------|--------------|----------|------------------------|
@@ -1168,20 +1166,20 @@ suspend fun processAll() {
 
 참고: `collectList()`는 Coroutine 어댑터가 아니라 Reactor 연산자이다 (`Flux<T>` → `Mono<List<T>>`).
 
-#### Flux → Flow 변환
+##### Flux → Flow 변환
 
 | 어댑터        | 변환                    | 용도                   |
 |------------|-----------------------|----------------------|
 | `asFlow()` | `Flux<T>` → `Flow<T>` | Kotlin Flow로 스트리밍 처리 |
 
-#### Coroutine → Reactor 변환 (역방향)
+##### Coroutine → Reactor 변환 (역방향)
 
 | 빌더         | 변환                     | 용도                      |
 |------------|------------------------|-------------------------|
 | `mono { }` | suspend 블록 → `Mono<T>` | Coroutine 코드를 Mono로 감싸기 |
 | `flux { }` | suspend 블록 → `Flux<T>` | Coroutine 코드를 Flux로 감싸기 |
 
-#### 현재 코드에서 안 쓰는 것들의 사용 예시
+##### 현재 코드에서 안 쓰는 것들의 사용 예시
 
 ```kotlin
 // awaitFirstOrDefault — 기본값
@@ -1216,7 +1214,7 @@ val result: Mono<Fax> = mono {
 }
 ```
 
-#### awaitFirstOrNull vs awaitSingleOrNull
+##### awaitFirstOrNull vs awaitSingleOrNull
 
 ```kotlin
 // awaitFirstOrNull — 2건 이상이어도 첫 번째 반환 (관대)
@@ -1231,7 +1229,7 @@ Flux.just("A", "B", "C").awaitSingleOrNull()    // → IllegalArgumentException!
 
 ---
 
-## 8. 전체 기술 스택 조감도
+### 8. 전체 기술 스택 조감도
 
 지금까지 다룬 기술들이 어떻게 계층을 이루는지 정리한다.
 
@@ -1263,14 +1261,14 @@ Spring WebFlux           Reactor로 웹 서버 만든 것 (프레임워크)
 
 ---
 
-# Part 2: 마이그레이션 계획
+## Part 2: 마이그레이션 계획
 
-## 9. 실전: Spring MVC → WebFlux 마이그레이션
+### 9. 실전: Spring MVC → WebFlux 마이그레이션
 
 여기서부터는 실제 운영 중인 fax-api 서비스를 전환하는 과정이다.
 Spring MVC + MyBatis 기반을 WebFlux + Kotlin Coroutine + jOOQ + R2DBC로 전환한다.
 
-### 현재 아키텍처 (fax-api)
+#### 현재 아키텍처 (fax-api)
 
 ```
 Client
@@ -1288,7 +1286,7 @@ FaxApiMapper (MyBatis, @Mapper)
 PostgreSQL (JDBC, blocking)
 ```
 
-#### 현재 기술 스택
+##### 현재 기술 스택
 
 | 계층          | 기술                                           |
 |-------------|----------------------------------------------|
@@ -1300,7 +1298,7 @@ PostgreSQL (JDBC, blocking)
 | Language    | Kotlin 2.3                                   |
 | 동시성         | Virtual Thread (Spring Boot 4.0 기본)          |
 
-#### 현재 주요 의존성
+##### 현재 주요 의존성
 
 ```kotlin
 dependencies {
@@ -1314,7 +1312,7 @@ dependencies {
 }
 ```
 
-### 목표 아키텍처
+#### 목표 아키텍처
 
 ```
 Client
@@ -1332,7 +1330,7 @@ jOOQ DSLContext (타입 안전 SQL 생성)
 PostgreSQL (R2DBC, non-blocking)
 ```
 
-#### 목표 기술 스택
+##### 목표 기술 스택
 
 | 계층          | 현재                           | 목표                                  |
 |-------------|------------------------------|-------------------------------------|
@@ -1344,9 +1342,9 @@ PostgreSQL (R2DBC, non-blocking)
 | Language    | Kotlin                       | Kotlin + **Coroutine**              |
 | 동시성         | Virtual Thread               | **Netty 이벤트 루프 + Coroutine**        |
 
-### 전환 대상 파일
+#### 전환 대상 파일
 
-#### 소스 파일
+##### 소스 파일
 
 | 파일                                     | 현재                        | 전환 후                          |
 |----------------------------------------|---------------------------|-------------------------------|
@@ -1359,7 +1357,7 @@ PostgreSQL (R2DBC, non-blocking)
 | `FaxApiSqlSessionConfig.kt`            | MyBatis SqlSession 설정     | **삭제** → jOOQ + R2DBC 설정      |
 | `FaxApiAspect.kt`                      | AOP (@Around)             | WebFilter 또는 Coroutine 미들웨어   |
 
-#### 테스트 파일
+##### 테스트 파일
 
 | 파일                         | 현재                 | 전환 후                      |
 |----------------------------|--------------------|---------------------------|
@@ -1369,9 +1367,9 @@ PostgreSQL (R2DBC, non-blocking)
 
 ---
 
-### Step 1. 의존성 변경
+#### Step 1. 의존성 변경
 
-#### 제거
+##### 제거
 
 ```kotlin
 // Spring MVC → WebFlux로 대체
@@ -1385,7 +1383,7 @@ PostgreSQL (R2DBC, non-blocking)
 -testImplementation("org.springframework.restdocs:spring-restdocs-mockmvc")
 ```
 
-#### 추가
+##### 추가
 
 ```kotlin
 dependencies {
@@ -1415,9 +1413,9 @@ dependencies {
 
 ---
 
-### Step 2. Controller 전환
+#### Step 2. Controller 전환
 
-#### 현재: Spring MVC
+##### 현재: Spring MVC
 
 ```kotlin
 @RestController
@@ -1448,7 +1446,7 @@ class FaxApiController(
 }
 ```
 
-#### 전환 후: WebFlux + Coroutine
+##### 전환 후: WebFlux + Coroutine
 
 ```kotlin
 @RestController
@@ -1485,9 +1483,9 @@ class FaxApiController(
 
 ---
 
-### Step 3. Service 전환
+#### Step 3. Service 전환
 
-#### 현재: 동기 서비스
+##### 현재: 동기 서비스
 
 ```kotlin
 @Service
@@ -1520,7 +1518,7 @@ class FaxApiServiceImpl(
 }
 ```
 
-#### 전환 후: Coroutine 서비스
+##### 전환 후: Coroutine 서비스
 
 ```kotlin
 @Service
@@ -1603,11 +1601,11 @@ class FaxApiServiceImpl(
 
 ---
 
-### Step 4. MyBatis XML → jOOQ 전환
+#### Step 4. MyBatis XML → jOOQ 전환
 
 이 부분이 가장 큰 작업이다. MyBatis XML의 동적 SQL을 jOOQ로 옮긴다.
 
-#### 전환 매핑
+##### 전환 매핑
 
 | MyBatis XML              | jOOQ                                                                                   |
 |--------------------------|----------------------------------------------------------------------------------------|
@@ -1621,7 +1619,7 @@ class FaxApiServiceImpl(
 | `#{value}` 바인딩           | jOOQ가 자동 바인딩                                                                           |
 | `${value}` 문자열 치환        | `DSL.field(DSL.name(...))` (동적 테이블명)                                                   |
 
-#### 동적 테이블명 (아카이브)
+##### 동적 테이블명 (아카이브)
 
 fax-api는 연도별 아카이브 테이블(`archive.faxes_2024`, `archive.faxes_2025`)을 사용한다.
 MyBatis에서는 `${year}`로 테이블명을 치환하는데, jOOQ에서는:
@@ -1644,7 +1642,7 @@ suspend fun searchArchiveFaxes(year: Int, dto: FaxSearchDto): List<Fax> {
 }
 ```
 
-#### jOOQ Code Generation 설정
+##### jOOQ Code Generation 설정
 
 DB 스키마에서 타입 안전한 코드를 자동 생성한다:
 
@@ -1694,9 +1692,9 @@ src/main/generated/
 
 ---
 
-### Step 5. Security 전환 (서블릿 → 리액티브)
+#### Step 5. Security 전환 (서블릿 → 리액티브)
 
-#### 현재: 서블릿 기반
+##### 현재: 서블릿 기반
 
 ```kotlin
 @Configuration
@@ -1715,7 +1713,7 @@ class FaxApiSecurityConfig {
 }
 ```
 
-#### 전환 후: 리액티브 기반
+##### 전환 후: 리액티브 기반
 
 ```kotlin
 @Configuration
@@ -1747,9 +1745,9 @@ class FaxApiSecurityConfig {
 
 ---
 
-### Step 6. AOP → WebFilter 전환
+#### Step 6. AOP → WebFilter 전환
 
-#### 현재: @Around AOP
+##### 현재: @Around AOP
 
 ```kotlin
 @Aspect
@@ -1766,7 +1764,7 @@ class FaxApiAspect : ApiControllerAspect() {
 WebFlux + Coroutine에서는 AOP가 `suspend fun`을 제대로 프록시하지 못할 수 있다.
 WebFilter로 대체한다:
 
-#### 전환 후: WebFilter
+##### 전환 후: WebFilter
 
 ```kotlin
 @Component
@@ -1784,9 +1782,9 @@ class ApiResponseFilter : WebFilter {
 
 ---
 
-### Step 7. 테스트 전환
+#### Step 7. 테스트 전환
 
-#### 현재: MockMvc
+##### 현재: MockMvc
 
 ```kotlin
 @SpringBootTest
@@ -1811,7 +1809,7 @@ class FaxApiControllerTests {
 }
 ```
 
-#### 전환 후: WebTestClient
+##### 전환 후: WebTestClient
 
 ```kotlin
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -1835,7 +1833,7 @@ class FaxApiControllerTests {
 }
 ```
 
-#### Coroutine 서비스 테스트
+##### Coroutine 서비스 테스트
 
 ```kotlin
 @SpringBootTest
@@ -1854,7 +1852,7 @@ class FaxApiServiceTests {
 
 ---
 
-### Step 8. application.yml 변경
+#### Step 8. application.yml 변경
 
 ```yaml
 spring:
@@ -1879,9 +1877,9 @@ spring:
 
 ---
 
-### 확인해야 할 위험 요소
+#### 확인해야 할 위험 요소
 
-#### 1. AWS JDBC Wrapper
+##### 1. AWS JDBC Wrapper
 
 현재 프로젝트에서 AWS JDBC Wrapper를 사용한다면 **R2DBC를 지원하는지 확인 필수**.
 
@@ -1893,7 +1891,7 @@ R2DBC → JDBC가 아닌 별도 프로토콜
    R2DBC 환경에서 별도로 구현해야 할 수 있다.
 ```
 
-#### 2. 파일 I/O (EFS/S3)
+##### 2. 파일 I/O (EFS/S3)
 
 파일 이동/복사는 blocking I/O다. Coroutine에서는 반드시 디스패처를 분리한다:
 
@@ -1914,13 +1912,13 @@ suspend fun moveFile(fax: Fax) {
 S3 클라이언트도 동일하게 `withContext(Dispatchers.IO)`로 감싸거나,
 AWS SDK의 비동기 클라이언트(`S3AsyncClient`)를 사용한다.
 
-#### 3. Spring REST Docs
+##### 3. Spring REST Docs
 
 Spring REST Docs 4.0은 `WebTestClient`를 지원하지만,
 `RestTestClient`는 아직 미지원 (GitHub issue #995).
 `WebTestClient` 기반으로 테스트를 작성한다.
 
-#### 4. @Transactional + Coroutine
+##### 4. @Transactional + Coroutine
 
 Spring Framework 6.1+에서 `@Transactional` + `suspend fun` 조합을 공식 지원한다.
 단, `TransactionalOperator`를 사용하는 프로그래밍 방식도 알아두면 좋다:
@@ -1940,7 +1938,7 @@ suspend fun sendFax(dto: FaxSendDto): FaxSeqVo {
 }
 ```
 
-#### 5. MyBatis XML의 복잡한 동적 SQL
+##### 5. MyBatis XML의 복잡한 동적 SQL
 
 fax-api의 MyBatis XML에는 5개 이상 테이블을 조인하는 복잡한 쿼리가 있다.
 jOOQ로 전환 시 가장 공수가 많은 부분이다:
@@ -2001,7 +1999,7 @@ Kotlin의 `?.let`이 MyBatis의 `<if test="...">`를 대체한다.
 
 ---
 
-### 마이그레이션 순서 (권장)
+#### 마이그레이션 순서 (권장)
 
 ```
 Phase 1: 환경 준비 (1주)
@@ -2037,7 +2035,7 @@ Phase 5: 검증 (1주)
 
 ---
 
-## 10. 정리
+### 10. 정리
 
 | 항목     | 동기 (MVC + MyBatis)             | 리액티브 (WebFlux + jOOQ + R2DBC)         |
 |--------|--------------------------------|---------------------------------------|
@@ -2060,13 +2058,13 @@ fax-api 파일럿이 성공하면 같은 패턴으로 mail-api, calendar-api, do
 
 ---
 
-# Part 3: 실전 구현 — fax-reactive 모듈
+## Part 3: 실전 구현 — fax-reactive 모듈
 
-## 11. 비동기 디버깅 + 리액티브의 미래
+### 11. 비동기 디버깅 + 리액티브의 미래
 
-### 비동기 디버깅 — 스택트레이스가 잘리는 이유와 해결
+#### 비동기 디버깅 — 스택트레이스가 잘리는 이유와 해결
 
-#### 왜 잘리나?
+##### 왜 잘리나?
 
 동기에서는 스레드 하나가 요청을 처음부터 끝까지 처리하므로 콜스택이 연결된다.
 비동기에서는 DB 대기 중 스레드를 반환하고, 응답이 오면 **다른 스레드**에서 재개된다.
@@ -2089,7 +2087,7 @@ Exception at R2dbcConnection.execute()
   at CoroutineScheduler.dispatch()     ← 여기서 끊김 (Controller, Service 정보 없음)
 ```
 
-#### 해결 1: Kotlin Coroutines 디버그 모드 (개발용)
+##### 해결 1: Kotlin Coroutines 디버그 모드 (개발용)
 
 JVM 옵션 하나로 코루틴 스택트레이스를 복원해준다.
 
@@ -2112,7 +2110,7 @@ Exception at R2dbcConnection.execute()
   at FaxController.createFax()           ← 복원됨
 ```
 
-#### 해결 2: 요청 ID + 로그 (운영용, 핵심)
+##### 해결 2: 요청 ID + 로그 (운영용, 핵심)
 
 스택트레이스 대신 **로그로 흐름을 추적**한다.
 핵심 지점마다 로그를 남기고, 요청별 고유 ID로 묶어서 검색한다.
@@ -2127,7 +2125,7 @@ Exception at R2dbcConnection.execute()
 WebFlux에서는 `MDC`(ThreadLocal 기반)가 안 되므로 Reactor Context + Micrometer Tracing으로 구현한다.
 이 프로젝트에 이미 `micrometer-registry-prometheus`가 있으므로 tracing 추가가 자연스럽다.
 
-#### 해결 3: Reactor Debug Agent (Reactor 체인용)
+##### 해결 3: Reactor Debug Agent (Reactor 체인용)
 
 `Mono.from()`, `Flux.from()` 체인에서 어디서 조립했는지 보여준다.
 
@@ -2148,7 +2146,7 @@ Error at Mono.flatMap()
 
 `Hooks.onOperatorDebug()`보다 오버헤드가 적어서 운영에서도 사용 가능하다.
 
-#### 정리
+##### 정리
 
 | 방법                           | 용도          | 오버헤드     |
 |------------------------------|-------------|----------|
@@ -2156,14 +2154,14 @@ Error at Mono.flatMap()
 | 요청 ID + 로그                   | **운영 (핵심)** | 없음       |
 | `ReactorDebugAgent`          | 운영 가능       | 낮음       |
 
-### 리액티브의 미래 — JPA는 논블로킹이 될까?
+#### 리액티브의 미래 — JPA는 논블로킹이 될까?
 
 JPA 스펙 자체가 논블로킹으로 바뀔 가능성은 낮다.
 `EntityManager`, `Query` 등 모든 인터페이스가 값을 직접 반환하는 블로킹 설계라 바꾸면 전체 API가 깨진다.
 
 대신 두 가지 방향이 있다:
 
-#### Hibernate Reactive (이미 존재)
+##### Hibernate Reactive (이미 존재)
 
 Hibernate 팀이 별도 프로젝트로 만든 리액티브 버전.
 
@@ -2177,7 +2175,7 @@ Uni<Fax> fax = session.find(Fax.class, 1L);            // 논블로킹
 
 다만 lazy loading, dirty checking 등 JPA 핵심 기능이 제한적이라 실무 채택이 적다.
 
-#### Virtual Threads (Project Loom) — 진짜 답
+##### Virtual Threads (Project Loom) — 진짜 답
 
 **블로킹 코드를 그대로 쓰면서 논블로킹의 효과를 얻는 방식.**
 
@@ -2197,7 +2195,7 @@ spring:
 JPA + JDBC 블로킹 코드를 **그대로** 쓰면서 동시 요청 수만 개를 처리할 수 있다.
 이 프로젝트가 Java 25를 쓰고 있으므로 지금 바로 사용 가능.
 
-#### R2DBC 환경에서 JPA를 못 쓰는 이유
+##### R2DBC 환경에서 JPA를 못 쓰는 이유
 
 JPA(Hibernate)는 내부적으로 JDBC를 사용하는데 JDBC가 블로킹이다.
 R2DBC 이벤트 루프 스레드에서 JDBC가 실행되면 스레드가 멈추면서 다른 요청도 전부 멈춘다.
@@ -2208,7 +2206,7 @@ R2DBC 이벤트 루프 스레드에서 JDBC가 실행되면 스레드가 멈추�
 - **Spring Data R2DBC** (`ReactiveCrudRepository`) — 단순 CRUD용
 - **jOOQ + R2DBC** (현재 방식) — 복잡한 쿼리 + 타입 안전
 
-#### 리액티브 vs Virtual Threads 비교
+##### 리액티브 vs Virtual Threads 비교
 
 |          | 리액티브 (WebFlux + R2DBC) | Virtual Threads (MVC + JPA) |
 |----------|------------------------|-----------------------------|
@@ -2224,9 +2222,9 @@ Virtual Threads가 리액티브의 장점(높은 동시 처리량)을 가져가�
 
 ---
 
-## 12. 모듈 구조 & 기술 스택
+### 12. 모듈 구조 & 기술 스택
 
-### 모듈 구조
+#### 모듈 구조
 
 ```
 fax-reactive/
@@ -2255,7 +2253,7 @@ fax-reactive/
         └── kotlin/.../FaxControllerTests.kt ← WebTestClient 테스트
 ```
 
-### 기술 스택
+#### 기술 스택
 
 | 구분      | 기술                          | 기존 fax 모듈과 차이 |
 |---------|-----------------------------|---------------|
@@ -2266,7 +2264,7 @@ fax-reactive/
 
 ---
 
-## 13. application.yml — R2DBC 설정
+### 13. application.yml — R2DBC 설정
 
 ```yaml
 spring:
@@ -2318,7 +2316,7 @@ spring:
       mode: always                                             # local에서만 DB 자동 생성 + 스키마 실행
 ```
 
-### SQL 로그 설정 — 실행 쿼리 + 바인딩 파라미터 확인
+#### SQL 로그 설정 — 실행 쿼리 + 바인딩 파라미터 확인
 
 R2DBC 환경에서는 JDBC처럼 `show-sql: true`가 없다. 대신 **R2DBC 드라이버 레벨 로거**를 사용한다.
 
@@ -2332,7 +2330,7 @@ R2DBC 환경에서는 JDBC처럼 `show-sql: true`가 없다. 대신 **R2DBC 드�
 핵심은 `io.r2dbc.postgresql.QUERY`와 `PARAM`이다.
 이 두 로거는 **R2DBC 드라이버 레벨**이기 때문에, jOOQ든 Spring Data든 최종적으로 R2DBC를 통해 실행되는 **모든 SQL**을 잡아준다.
 
-#### 로그 출력 예시 — Spring Data R2DBC
+##### 로그 출력 예시 — Spring Data R2DBC
 
 ```
 o.s.r2dbc.core.DefaultDatabaseClient : Executing SQL statement [SELECT "faxes".* FROM "faxes" WHERE "faxes"."fax_seq" = $1 LIMIT 2]
@@ -2340,14 +2338,14 @@ io.r2dbc.postgresql.PARAM            : Bind parameter [0] to: 8
 io.r2dbc.postgresql.QUERY            : Executing query: SELECT "faxes".* FROM "faxes" WHERE "faxes"."fax_seq" = $1 LIMIT 2
 ```
 
-#### 로그 출력 예시 — jOOQ
+##### 로그 출력 예시 — jOOQ
 
 ```
 io.r2dbc.postgresql.PARAM  : Bind parameter [0] to: 8
 io.r2dbc.postgresql.QUERY  : Executing query: select "faxes"."fax_seq", "faxes"."uuid", "faxes"."year", ... from "faxes" where "faxes"."fax_seq" = $1
 ```
 
-#### SQL 차이 — Spring Data R2DBC vs jOOQ
+##### SQL 차이 — Spring Data R2DBC vs jOOQ
 
 | 구분       | Spring Data R2DBC                     | jOOQ                                 |
 |----------|---------------------------------------|--------------------------------------|
@@ -2355,7 +2353,7 @@ io.r2dbc.postgresql.QUERY  : Executing query: select "faxes"."fax_seq", "faxes".
 | findById | `LIMIT 2` 추가 (unique 검증)              | 조건만 (`WHERE fax_seq = $1`)           |
 | 로그 레벨    | `DefaultDatabaseClient` + `QUERY` 두 줄 | `QUERY` 한 줄                          |
 
-#### 서버 시작 시 자동 실행 쿼리 — R2DBC 커넥션 풀 초기화
+##### 서버 시작 시 자동 실행 쿼리 — R2DBC 커넥션 풀 초기화
 
 `pool.initial-size: 5` 설정에 의해 시작 시 5개 커넥션을 생성하며, 각 커넥션마다 아래 쿼리가 자동 실행된다:
 
@@ -2374,7 +2372,7 @@ io.r2dbc.postgresql.QUERY : Executing query: SELECT 1                           
 이 쿼리들은 **R2DBC 드라이버가 자동 실행**하는 것이며, 비즈니스 쿼리가 아니다.
 `pool.initial-size`를 줄이면 이 로그도 줄어든다.
 
-#### 커넥션 풀 동작 — 유휴 제거와 재생성
+##### 커넥션 풀 동작 — 유휴 제거와 재생성
 
 R2DBC 커넥션 풀(`r2dbc-pool`)은 유휴 커넥션을 자동으로 제거한다.
 
@@ -2423,7 +2421,7 @@ API 호출:      nio-11~15 (5개)
 11:44  즉시 API 호출 → nio-1~5 재사용 → 초기화 쿼리 없이 비즈니스 쿼리만 실행
 ```
 
-#### 첫 호출 vs 이후 호출 — 로그 비교
+##### 첫 호출 vs 이후 호출 — 로그 비교
 
 **첫 호출** (커넥션 생성 + jOOQ 초기화):
 
@@ -2451,7 +2449,7 @@ io.r2dbc.postgresql.QUERY  : COMMIT
 
 커넥션이 풀에 이미 있으므로 초기화 쿼리 없이 `BEGIN → SELECT → COMMIT`만 실행된다.
 
-#### jOOQ 시작 배너
+##### jOOQ 시작 배너
 
 jOOQ는 최초 쿼리 실행 시 **1회만** 배너와 tip of the day를 출력한다 (lazy initialization).
 
@@ -2469,7 +2467,7 @@ jOOQ tip of the day: Whenever jOOQ doesn't support a native SQL feature, ...
 
 ---
 
-### JDBC vs R2DBC
+#### JDBC vs R2DBC
 
 | 구분     | JDBC                        | R2DBC                             |
 |--------|-----------------------------|-----------------------------------|
@@ -2480,7 +2478,7 @@ jOOQ tip of the day: Whenever jOOQ doesn't support a native SQL feature, ...
 
 ---
 
-## 14. Fax.kt — 도메인 모델
+### 14. Fax.kt — 도메인 모델
 
 ```kotlin
 data class Fax(
@@ -2500,7 +2498,7 @@ data class Fax(
 )
 ```
 
-### JPA Entity vs data class
+#### JPA Entity vs data class
 
 | 구분    | JPA Entity (기존)                       | data class (리액티브)                    |
 |-------|---------------------------------------|--------------------------------------|
@@ -2513,9 +2511,9 @@ R2DBC 환경에서는 JPA(Hibernate)를 사용할 수 없으므로 순수 data c
 
 ---
 
-## 15. JooqConfig.kt — R2DBC + jOOQ 연결
+### 15. JooqConfig.kt — R2DBC + jOOQ 연결
 
-### 자동 구성 (현재 사용 중)
+#### 자동 구성 (현재 사용 중)
 
 ```kotlin
 @Configuration
@@ -2536,7 +2534,7 @@ Spring Boot가 `application.yml`의 `spring.r2dbc.*` 설정으로 `ConnectionFac
 직접 호출하므로 Spring의 `@Transactional`이 관리하는 Reactor Context 트랜잭션에 참여하지 못한다.
 이 Proxy가 Reactor Context에서 현재 트랜잭션의 커넥션을 꺼내서 jOOQ에 전달해준다.
 
-### 수동 구성 (필요 시)
+#### 수동 구성 (필요 시)
 
 다중 데이터소스나 세밀한 커넥션 풀 제어가 필요할 때 사용:
 
@@ -2572,7 +2570,7 @@ class R2dbcManualConfig {
 }
 ```
 
-### 자동 구성 vs 수동 구성
+#### 자동 구성 vs 수동 구성
 
 | 구분    | 자동 구성                | 수동 구성                                       |
 |-------|----------------------|---------------------------------------------|
@@ -2583,9 +2581,9 @@ class R2dbcManualConfig {
 
 ---
 
-### 기존 JDBC 설정 vs 리액티브 설정 비교
+#### 기존 JDBC 설정 vs 리액티브 설정 비교
 
-### 기존: FaxSqlSessionConfig.kt (~230줄, 빈 8개)
+#### 기존: FaxSqlSessionConfig.kt (~230줄, 빈 8개)
 
 ```
 rawDataSource            — HikariCP DataSource + DB 자동 생성
@@ -2600,7 +2598,7 @@ dataSourceInitializer    — DataSourceInitializer
 
 + `DatabaseInitializerUtil.kt` (105줄) — DB 존재 확인, CREATE DATABASE, uuid-ossp 확장 설치
 
-### 리액티브: JooqConfig.kt (빈 1개)
+#### 리액티브: JooqConfig.kt (빈 1개)
 
 ```kotlin
 @Bean
@@ -2622,9 +2620,9 @@ fun dslContext(connectionFactory: ConnectionFactory): DSLContext =
 
 ---
 
-## 16. DatabaseInitConfig.kt — DB 초기화 (스키마/테이블 생성)
+### 16. DatabaseInitConfig.kt — DB 초기화 (스키마/테이블 생성)
 
-### 기존 JDBC 방식의 초기화 흐름
+#### 기존 JDBC 방식의 초기화 흐름
 
 ```
 DatabaseInitializerUtil.kt (105줄)
@@ -2641,7 +2639,7 @@ FaxSqlSessionConfig.kt
   └─ dataSourceInitializer @Bean ← DataSource + Populator 연결
 ```
 
-### R2DBC 방식: ApplicationR2dbcScriptDatabaseInitializer
+#### R2DBC 방식: ApplicationR2dbcScriptDatabaseInitializer
 
 ```kotlin
 @Configuration
@@ -2662,7 +2660,7 @@ class DatabaseInitConfig {
 }
 ```
 
-### 1:1 대응 관계
+#### 1:1 대응 관계
 
 | 기존 JDBC                                                              | R2DBC                                                     |
 |----------------------------------------------------------------------|-----------------------------------------------------------|
@@ -2673,7 +2671,7 @@ class DatabaseInitConfig {
 
 기존 JDBC는 Java 코드에서 직접 조립했지만, R2DBC에서는 yml 설정을 auto-configured 프로퍼티 클래스가 읽어서 처리한다.
 
-### ApplicationR2dbcScriptDatabaseInitializer란?
+#### ApplicationR2dbcScriptDatabaseInitializer란?
 
 Spring Boot가 R2DBC 환경에서 **스키마 스크립트(schema.sql)를 자동 실행**해주는 클래스.
 
@@ -2701,7 +2699,7 @@ ApplicationR2dbcScriptDatabaseInitializer(connectionFactory, sqlInitProperties)
 Spring Boot는 이 bean을 자동 생성하지만, 우리가 같은 타입의 bean을 직접 정의하면 auto-config이 back-off(양보)한다.
 DB 생성이라는 커스텀 로직을 끼워넣기 위해 직접 bean을 정의하고, 스크립트 실행은 이 클래스에 위임하는 구조이다.
 
-### spring.sql.init.schema-locations — 스크립트 설정
+#### spring.sql.init.schema-locations — 스크립트 설정
 
 단일 파일:
 
@@ -2742,7 +2740,7 @@ spring:
 
 참고: `schema-locations`는 DDL(CREATE TABLE 등)용이고, INSERT 등 초기 데이터는 `data-locations`를 사용한다.
 
-### DB 자동 생성 — JDBC를 이용한 bootstrap
+#### DB 자동 생성 — JDBC를 이용한 bootstrap
 
 `ApplicationR2dbcScriptDatabaseInitializer`는 이미 존재하는 DB에 스키마를 적용하는 역할만 한다.
 DB 자체를 자동 생성하려면, 기존 JDBC 모듈의 `DatabaseInitializerUtil`과 동일한 방식으로
@@ -2804,7 +2802,7 @@ class DatabaseInitConfig {
 }
 ```
 
-### 이전 방식과 비교 (@Value → auto-configured properties)
+#### 이전 방식과 비교 (@Value → auto-configured properties)
 
 |           | 이전 (수동 @Value)                                                     | 현재 (auto-configure 활용)                                                          |
 |-----------|--------------------------------------------------------------------|---------------------------------------------------------------------------------|
@@ -2813,7 +2811,7 @@ class DatabaseInitConfig {
 | 스키마 실행    | `ConnectionFactoryInitializer` + `ResourceDatabasePopulator` 수동 조립 | `ApplicationR2dbcScriptDatabaseInitializer`가 yml에서 `schema-locations` 읽어서 자동 처리 |
 | 스키마 경로    | Java 코드에 하드코딩                                                      | `spring.sql.init.schema-locations` yml 설정                                       |
 
-### 동작 흐름 (기존 JDBC vs R2DBC 비교)
+#### 동작 흐름 (기존 JDBC vs R2DBC 비교)
 
 ```
 기존 JDBC (DatabaseInitializerUtil)
@@ -2838,7 +2836,7 @@ runtimeOnly(libs.r2dbc.postgresql)  // R2DBC (앱 런타임)
 runtimeOnly(libs.postgresql)         // JDBC (DB 자동 생성용)
 ```
 
-### R2DBC URL → JDBC URL 변환
+#### R2DBC URL → JDBC URL 변환
 
 ```
 r2dbc:postgresql://localhost:5432/fax-reactive
@@ -2849,12 +2847,12 @@ jdbc:postgresql://localhost:5432/postgres      ← 시스템 DB 접속용
 jdbc:postgresql://localhost:5432/fax-reactive  ← 확장 설치용
 ```
 
-### schema.sql 차이
+#### schema.sql 차이
 
 기존 fax 모듈의 schema.sql은 `DROP TABLE IF EXISTS` + `CREATE TABLE`로 매번 재생성하지만,
 fax-reactive에서는 `CREATE TABLE IF NOT EXISTS`로 이미 존재하면 스킵하도록 작성했다.
 
-### 조건부 실행 — `spring.sql.init.mode` + 프로필
+#### 조건부 실행 — `spring.sql.init.mode` + 프로필
 
 DB 자동 생성과 스키마 적용은 `spring.sql.init.mode`가 `always`일 때만 실행된다.
 기본값은 `never`이고, local 프로필에서만 `always`로 오버라이드한다:
@@ -2882,7 +2880,7 @@ spring:
 | `always` (local 프로필)   | O        | O             | 로컬 개발             |
 | `never` (기본값)          | X        | X             | 운영 (DB는 인프라에서 관리) |
 
-### DB 초기화 — 표준 방식 비교
+#### DB 초기화 — 표준 방식 비교
 
 Spring Boot에서 DB 초기화는 2가지 레벨로 나뉜다:
 
@@ -2891,7 +2889,7 @@ Spring Boot에서 DB 초기화는 2가지 레벨로 나뉜다:
 | **1. DB 생성**  | `CREATE DATABASE`      | 표준 없음 — Spring Boot 범위 밖  |
 | **2. 스키마 관리** | `CREATE TABLE`, 마이그레이션 | Flyway, Liquibase (공식 지원) |
 
-#### DB 생성 (`CREATE DATABASE`) — 표준이 없는 이유
+##### DB 생성 (`CREATE DATABASE`) — 표준이 없는 이유
 
 Spring Boot는 **DB가 이미 존재한다고 가정**한다.
 `CREATE DATABASE`는 Spring Boot의 관심사가 아니라 인프라 영역이므로 공식 기능이 없다.
@@ -2905,7 +2903,7 @@ Spring Boot는 **DB가 이미 존재한다고 가정**한다.
 
 현재 방식은 "로컬 개발 편의용 커스텀"이며, 비표준이지만 실무에서 흔히 쓰는 패턴이다.
 
-#### 스키마 관리 — 표준은 Flyway / Liquibase
+##### 스키마 관리 — 표준은 Flyway / Liquibase
 
 현재는 `schema.sql` + `CREATE TABLE IF NOT EXISTS`로 하고 있지만,
 Spring Boot 공식 권장은 **Flyway** (마이그레이션 기반 스키마 관리):
@@ -2938,7 +2936,7 @@ spring:
 참고: Flyway도 R2DBC 환경에서 JDBC를 사용한다 (`spring.flyway.url`에 jdbc: 스킴).
 마이그레이션은 일회성 부트스트랩이므로 논블로킹이 아니어도 문제없다.
 
-#### Flyway vs Liquibase — 상세 비교
+##### Flyway vs Liquibase — 상세 비교
 
 | 구분                 | Flyway                                  | Liquibase                           |
 |--------------------|-----------------------------------------|-------------------------------------|
@@ -2961,7 +2959,7 @@ spring:
 PostgreSQL만 쓰는 프로젝트에서는 Flyway가 더 단순하고 직관적.
 여러 DB를 지원해야 하거나 무료 롤백이 필요하면 Liquibase.
 
-#### Flyway 에디션별 기능과 가격
+##### Flyway 에디션별 기능과 가격
 
 | 에디션            | 가격                     | 주요 기능                                                                        |
 |----------------|------------------------|------------------------------------------------------------------------------|
@@ -2979,11 +2977,11 @@ PostgreSQL만 쓰는 프로젝트에서는 Flyway가 더 단순하고 직관적.
 실무 판단: 대부분의 프로젝트는 Community로 충분하다.
 롤백이 필요하면 Liquibase(무료)를 쓰거나, 수동으로 `V3__rollback_v2.sql` 작성으로 대체 가능.
 
-#### Flyway + jOOQ — 빌드/CI 파이프라인
+##### Flyway + jOOQ — 빌드/CI 파이프라인
 
 Flyway를 도입하면 빌드 시 jOOQ 코드 생성 방식이 달라진다.
 
-##### 방식 1: DDL 기반 (현재) — Flyway와 별도 관리
+###### 방식 1: DDL 기반 (현재) — Flyway와 별도 관리
 
 ```
 빌드 시:
@@ -2996,7 +2994,7 @@ Flyway를 도입하면 빌드 시 jOOQ 코드 생성 방식이 달라진다.
 문제: `schema.sql`과 Flyway 마이그레이션 파일을 **따로 관리**해야 한다.
 필드를 추가하면 두 곳 모두 수정 필요 → 실수하면 불일치.
 
-##### 방식 2: DB 접속 기반 — Flyway + jOOQ 통합 (실무 표준)
+###### 방식 2: DB 접속 기반 — Flyway + jOOQ 통합 (실무 표준)
 
 ```
 빌드 시:
@@ -3012,7 +3010,7 @@ Flyway를 도입하면 빌드 시 jOOQ 코드 생성 방식이 달라진다.
 
 장점: 마이그레이션 파일 하나만 관리하면 jOOQ 코드가 자동으로 맞아진다.
 
-##### 로컬 개발 파이프라인
+###### 로컬 개발 파이프라인
 
 ```
 개발자 PC:
@@ -3027,7 +3025,7 @@ Flyway를 도입하면 빌드 시 jOOQ 코드 생성 방식이 달라진다.
   4. 새 컬럼 사용하는 코드 작성
 ```
 
-##### Jenkins CI 파이프라인
+###### Jenkins CI 파이프라인
 
 ```groovy
 // Jenkinsfile
@@ -3049,7 +3047,7 @@ pipeline {
 }
 ```
 
-##### Testcontainers 방식 (권장)
+###### Testcontainers 방식 (권장)
 
 ```kotlin
 // build.gradle.kts — Testcontainers로 jooqCodegen 자동화
@@ -3079,7 +3077,7 @@ tasks.named("jooqCodegen") {
 이 방식이면 **개발자 PC와 Jenkins 모두 동일한 빌드 파이프라인**이 된다.
 DB가 없어도 Testcontainers가 Docker로 임시 PostgreSQL을 띄운다.
 
-##### 파이프라인 비교
+###### 파이프라인 비교
 
 | 구분          | DDL 기반 (현재) | Docker DB + Flyway | Testcontainers + Flyway |
 |-------------|-------------|--------------------|-------------------------|
@@ -3090,7 +3088,7 @@ DB가 없어도 Testcontainers가 Docker로 임시 PostgreSQL을 띄운다.
 | 설정 복잡도      | 낮음          | 중간                 | 높음 (초기 설정)              |
 | 스키마 정확도     | 제한적         | 완벽                 | 완벽                      |
 
-#### 필드 추가 시 안전성 — DDL 기반 vs DB 기반
+##### 필드 추가 시 안전성 — DDL 기반 vs DB 기반
 
 운영 중 컬럼을 추가하는 시나리오:
 
@@ -3099,7 +3097,7 @@ DB가 없어도 Testcontainers가 Docker로 임시 PostgreSQL을 띄운다.
 ALTER TABLE "faxes" ADD COLUMN "file_path" TEXT;
 ```
 
-##### DDL 기반의 위험: 조용한 불일치
+###### DDL 기반의 위험: 조용한 불일치
 
 ```
 1. V3 마이그레이션으로 DB에 file_path 컬럼 추가
@@ -3114,7 +3112,7 @@ ALTER TABLE "faxes" ADD COLUMN "file_path" TEXT;
 
 핵심 문제: **빌드 시점에 에러가 안 나고, 런타임에 문제 발생**.
 
-##### DB 접속 기반의 안전성
+###### DB 접속 기반의 안전성
 
 ```
 1. V3 마이그레이션으로 DB에 file_path 컬럼 추가
@@ -3125,7 +3123,7 @@ ALTER TABLE "faxes" ADD COLUMN "file_path" TEXT;
 
 핵심 장점: **DB 스키마와 코드가 항상 동기화**되어 빌드 시점에 문제를 잡는다.
 
-##### NOT NULL 컬럼 추가 시 비교
+###### NOT NULL 컬럼 추가 시 비교
 
 | 단계          | DDL 기반             | DB 접속 기반                 |
 |-------------|--------------------|--------------------------|
@@ -3137,13 +3135,13 @@ ALTER TABLE "faxes" ADD COLUMN "file_path" TEXT;
 **결론**: DDL 기반은 "schema.sql을 반드시 먼저 수정"하는 규칙을 지켜야 하고,
 DB 접속 기반은 규칙 없이도 빌드가 안전망 역할을 한다.
 
-#### 현재 선택: schema.sql (학습/프로토타입 단계)
+##### 현재 선택: schema.sql (학습/프로토타입 단계)
 
 - 학습/프로토타입은 `schema.sql`로 충분
 - 운영 배포 시 Flyway 도입 고려
 - DB 생성은 현재 커스텀 방식 유지 (또는 Docker Compose로 전환)
 
-### 참고: spring.sql.init 설정으로 더 간단하게
+#### 참고: spring.sql.init 설정으로 더 간단하게
 
 `ConnectionFactoryInitializer` 빈 없이, application.yml만으로도 가능:
 
@@ -3160,9 +3158,9 @@ spring:
 
 ---
 
-## 17. 레이어 구조 — Controller → Service → Repository
+### 17. 레이어 구조 — Controller → Service → Repository
 
-### 전체 흐름
+#### 전체 흐름
 
 ```
 Controller → Service → Repository → DB
@@ -3172,7 +3170,7 @@ Controller → Service → Repository → DB
 
 Service는 순수 비즈니스 로직만, Repository가 jOOQ + R2DBC 쿼리를 전담한다.
 
-### FaxService — 인터페이스 (모든 메서드가 suspend)
+#### FaxService — 인터페이스 (모든 메서드가 suspend)
 
 ```kotlin
 interface FaxService {
@@ -3183,7 +3181,7 @@ interface FaxService {
 }
 ```
 
-### FaxServiceImpl — 비즈니스 로직 (jOOQ 의존 없음)
+#### FaxServiceImpl — 비즈니스 로직 (jOOQ 의존 없음)
 
 ```kotlin
 @Service
@@ -3229,7 +3227,7 @@ class FaxServiceImpl(
 **핵심**: Service에는 `org.jooq` import가 하나도 없다. `Condition` 타입만 사용하는데,
 이것도 Repository가 빌드해서 넘겨주는 구조.
 
-### FaxRepository — jOOQ + R2DBC 쿼리 전담
+#### FaxRepository — jOOQ + R2DBC 쿼리 전담
 
 jOOQ 코드 생성으로 만들어진 `FAXES` 상수를 사용한다 (자동 생성 — 10장 참고).
 
@@ -3242,7 +3240,7 @@ class FaxRepository(private val dsl: DSLContext) {
 }
 ```
 
-### 핵심 패턴: jOOQ SQL → Reactor → Coroutine
+#### 핵심 패턴: jOOQ SQL → Reactor → Coroutine
 
 모든 Repository 메서드가 같은 3단계 패턴을 따른다:
 
@@ -3250,7 +3248,7 @@ class FaxRepository(private val dsl: DSLContext) {
 jOOQ DSL로 SQL 빌드 → Mono/Flux로 감싸기 → Coroutine 어댑터로 변환
 ```
 
-#### 단건 조회 — `Mono` + `awaitFirstOrNull`
+##### 단건 조회 — `Mono` + `awaitFirstOrNull`
 
 ```kotlin
 suspend fun findByFaxSeq(faxSeq: Long): Fax? {
@@ -3263,7 +3261,7 @@ suspend fun findByFaxSeq(faxSeq: Long): Fax? {
 }
 ```
 
-#### 복수건 조회 — `Flux` + `collectList` + `awaitFirst`
+##### 복수건 조회 — `Flux` + `collectList` + `awaitFirst`
 
 ```kotlin
 suspend fun search(condition: Condition, offset: Int, limit: Int): List<Fax> {
@@ -3280,7 +3278,7 @@ suspend fun search(condition: Condition, offset: Int, limit: Int): List<Fax> {
 }
 ```
 
-#### 집계 — `Mono` + `awaitSingle`
+##### 집계 — `Mono` + `awaitSingle`
 
 ```kotlin
 suspend fun count(condition: Condition): Long {
@@ -3293,7 +3291,7 @@ suspend fun count(condition: Condition): Long {
 }
 ```
 
-#### 시퀀스 발급
+##### 시퀀스 발급
 
 ```kotlin
 suspend fun nextFaxSeq(): Long {
@@ -3304,7 +3302,7 @@ suspend fun nextFaxSeq(): Long {
 }
 ```
 
-#### INSERT
+##### INSERT
 
 ```kotlin
 suspend fun insert(fax: Fax): Int {
@@ -3325,7 +3323,7 @@ suspend fun insert(fax: Fax): Int {
 }
 ```
 
-#### 동적 조건 빌드 — MyBatis `<if>` 태그 대체
+##### 동적 조건 빌드 — MyBatis `<if>` 태그 대체
 
 ```kotlin
 fun buildCondition(sendStatus: String?): Condition {
@@ -3335,7 +3333,7 @@ fun buildCondition(sendStatus: String?): Condition {
 }
 ```
 
-### Record → 도메인 매핑 (JPA 없으므로)
+#### Record → 도메인 매핑 (JPA 없으므로)
 
 ```kotlin
 private fun toFax(record: Record): Fax = Fax(
@@ -3356,7 +3354,7 @@ private fun toFax(record: Record): Fax = Fax(
 jOOQ 코드 생성 덕분에 `record.get(FAXES.FAX_SEQ)`의 반환 타입이 `Long`으로 보장된다.
 수동 DSL(`field("fax_seq", Long::class.java)`)에서는 개발자가 타입을 직접 지정해야 했다.
 
-### 트랜잭션 관리
+#### 트랜잭션 관리
 
 ```kotlin
 @Service
@@ -3374,7 +3372,7 @@ class FaxServiceImpl(...) {
 - `@Transactional`: 쓰기 메서드만 개별 지정 → 예외 발생 시 자동 롤백
 - R2DBC에서는 `TransactionAwareConnectionFactoryProxy`가 Reactor Context를 통해 트랜잭션을 전파한다 (3장 JooqConfig 참고)
 
-### data class `copy()` — 불변 객체 패턴
+#### data class `copy()` — 불변 객체 패턴
 
 ```kotlin
 val newFax = fax.copy(
@@ -3388,7 +3386,7 @@ val newFax = fax.copy(
 R2DBC 환경에서는 JPA Entity가 아닌 순수 `data class`를 사용한다.
 `copy()`는 원본을 변경하지 않고 새 객체를 생성하므로 동시성 안전.
 
-### Coroutine 어댑터 정리
+#### Coroutine 어댑터 정리
 
 현재 코드에서 사용하는 어댑터 (전체 목록은 "Mono와 Flux" 장 참고):
 
@@ -3402,7 +3400,7 @@ R2DBC 환경에서는 JPA Entity가 아닌 순수 `data class`를 사용한다.
 
 모두 `kotlinx-coroutines-reactor` 라이브러리에서 제공.
 
-### 레이어별 의존 관계
+#### 레이어별 의존 관계
 
 | 레이어            | jOOQ 의존 | Reactor 의존 | 역할                         |
 |----------------|---------|------------|----------------------------|
@@ -3412,7 +3410,7 @@ R2DBC 환경에서는 JPA Entity가 아닌 순수 `data class`를 사용한다.
 
 ---
 
-## 18. FaxController.kt — REST 엔드포인트
+### 18. FaxController.kt — REST 엔드포인트
 
 ```kotlin
 @RestController
@@ -3454,7 +3452,7 @@ class FaxController(
 
 Controller → Service만 의존. jOOQ, Reactor, Record 등 인프라 의존 없음.
 
-### MVC vs WebFlux 컨트롤러 비교
+#### MVC vs WebFlux 컨트롤러 비교
 
 ```kotlin
 // MVC — 동기, 블로킹
@@ -3479,7 +3477,7 @@ suspend fun getFax(@PathVariable faxSeq: Long): Fax {
 | Reactor       | `Mono<Fax>`     | 비동기. `.flatMap`, `.map` 체이닝 필요 |
 | **Coroutine** | `suspend → Fax` | 비동기인데 동기처럼 작성. 가독성 최고          |
 
-### 요청 → 응답 흐름
+#### 요청 → 응답 흐름
 
 ```
 클라이언트 → Netty → FaxController.getFax() (suspend 진입)
@@ -3494,9 +3492,9 @@ suspend fun getFax(@PathVariable faxSeq: Long): Fax {
 
 ---
 
-## 19. SecurityConfig.kt — WebFlux 보안
+### 19. SecurityConfig.kt — WebFlux 보안
 
-### MVC vs WebFlux 1:1 대응
+#### MVC vs WebFlux 1:1 대응
 
 | MVC                          | WebFlux                    | 역할            |
 |------------------------------|----------------------------|---------------|
@@ -3507,7 +3505,7 @@ suspend fun getFax(@PathVariable faxSeq: Long): Fax {
 | `NimbusJwtDecoder`           | `NimbusReactiveJwtDecoder` | JWT 검증        |
 | `JwtDecoder`                 | `ReactiveJwtDecoder`       | JWT 디코더 인터페이스 |
 
-### 현재 코드
+#### 현재 코드
 
 ```kotlin
 @Configuration
@@ -3541,7 +3539,7 @@ class SecurityConfig {
 
 참고: `@EnableWebFluxSecurity`는 Spring Boot가 WebFlux를 감지하면 자동 적용하므로 생략한다.
 
-### MVC (기존 fax-api)와 비교
+#### MVC (기존 fax-api)와 비교
 
 ```kotlin
 // MVC (기존 fax-api)
@@ -3562,7 +3560,7 @@ fun jwtDecoder(): JwtDecoder =
 
 ---
 
-## 20. FaxControllerTests.kt — WebTestClient + REST Docs 테스트
+### 20. FaxControllerTests.kt — WebTestClient + REST Docs 테스트
 
 ```kotlin
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -3654,7 +3652,7 @@ class FaxControllerTests {
 }
 ```
 
-### 테스트 구성 요소
+#### 테스트 구성 요소
 
 | 요소                                               | 역할                                         |
 |--------------------------------------------------|--------------------------------------------|
@@ -3665,7 +3663,7 @@ class FaxControllerTests {
 | `documentationConfiguration(restDocumentation)`  | REST Docs 필터 연결                            |
 | `document("{class-name}/{method-name}", ...)`    | API 문서 스니펫 자동 생성                           |
 
-### MVC 테스트 vs WebFlux 테스트
+#### MVC 테스트 vs WebFlux 테스트
 
 | MVC                         | WebFlux                        | 역할           |
 |-----------------------------|--------------------------------|--------------|
@@ -3674,7 +3672,7 @@ class FaxControllerTests {
 | `.andExpect(status().isOk)` | `.expectStatus().isOk`         | 상태코드 검증      |
 | `restdocs-mockmvc`          | `restdocs-webtestclient`       | REST Docs 연동 |
 
-### RANDOM_PORT
+#### RANDOM_PORT
 
 ```kotlin
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -3690,9 +3688,9 @@ class FaxControllerTests {
 
 ---
 
-## 21. build.gradle.kts — 의존성 구성
+### 21. build.gradle.kts — 의존성 구성
 
-### 의존성 카테고리별 정리 (Version Catalog 사용)
+#### 의존성 카테고리별 정리 (Version Catalog 사용)
 
 ```kotlin
 // Kotlin + Coroutine
@@ -3739,7 +3737,7 @@ testImplementation(libs.kotlinx.coroutines.test)         // runTest 등
 testImplementation(libs.mockito.kotlin)                  // whenever, any 등
 ```
 
-### 기존 fax-api와 비교
+#### 기존 fax-api와 비교
 
 ```
 기존 fax-api                          fax-reactive
@@ -3761,15 +3759,15 @@ starter-webmvc-test (MockMvc)         spring-boot-resttestclient
                                       mockito-kotlin
 ```
 
-### 주의: starter-web과 starter-webflux 동시 사용
+#### 주의: starter-web과 starter-webflux 동시 사용
 
 둘을 동시에 넣으면 MVC가 우선된다. 리액티브를 쓰려면 starter-web을 빼야 한다.
 
 ---
 
-## 22. Gradle Version Catalog — `libs.versions.toml`
+### 22. Gradle Version Catalog — `libs.versions.toml`
 
-### 문제: 버전이 build.gradle.kts에 흩어짐
+#### 문제: 버전이 build.gradle.kts에 흩어짐
 
 ```kotlin
 // 버전이 여기저기 하드코딩
@@ -3785,7 +3783,7 @@ dependencies {
 
 멀티모듈에서 같은 버전을 여러 `build.gradle.kts`에 반복 선언하면 업그레이드 시 누락 위험이 있다.
 
-### 해결: `gradle/libs.versions.toml` (Gradle 공식 기능)
+#### 해결: `gradle/libs.versions.toml` (Gradle 공식 기능)
 
 ```toml
 # gradle/libs.versions.toml — 버전 한 곳에서 관리
@@ -3815,7 +3813,7 @@ mockito-kotlin = { module = "org.mockito.kotlin:mockito-kotlin", version.ref = "
 # ...
 ```
 
-### build.gradle.kts — 버전 없이 alias로 참조
+#### build.gradle.kts — 버전 없이 alias로 참조
 
 ```kotlin
 plugins {
@@ -3832,7 +3830,7 @@ dependencies {
 }
 ```
 
-### 비교
+#### 비교
 
 | 구분       | 직접 선언                    | Version Catalog          |
 |----------|--------------------------|--------------------------|
@@ -3842,7 +3840,7 @@ dependencies {
 | 버전 업그레이드 | 파일마다 찾아서 변경              | `[versions]` 한 줄만 변경     |
 | 오타 검출    | 런타임에 실패                  | 컴파일 타임에 검출               |
 
-### 네이밍 규칙
+#### 네이밍 규칙
 
 toml의 `-`와 `.`은 Kotlin에서 `.`으로 변환된다:
 
@@ -3854,7 +3852,7 @@ toml: mockito-kotlin
  → Kotlin: libs.mockito.kotlin
 ```
 
-### BOM 의존성 참조
+#### BOM 의존성 참조
 
 Spring Cloud BOM처럼 `version.ref`가 필요한 경우 `.get().toString()` 으로 문자열 변환:
 
@@ -3866,7 +3864,7 @@ configure<DependencyManagementExtension> {
 }
 ```
 
-### Spring Boot BOM이 관리하는 라이브러리
+#### Spring Boot BOM이 관리하는 라이브러리
 
 Spring Boot BOM이 버전을 관리하는 라이브러리는 toml에서 `version`을 생략한다:
 
@@ -3881,9 +3879,9 @@ mockito-kotlin = { module = "org.mockito.kotlin:mockito-kotlin", version.ref = "
 jooq-meta-extensions = { module = "org.jooq:jooq-meta-extensions", version.ref = "jooq" }
 ```
 
-### Composite Build 전체 적용 — 공유 Version Catalog
+#### Composite Build 전체 적용 — 공유 Version Catalog
 
-#### 문제: 모듈마다 별도의 버전 관리
+##### 문제: 모듈마다 별도의 버전 관리
 
 `new-msa` 프로젝트는 Composite Build 구조로, 6개의 독립 빌드가 포함된다:
 
@@ -3900,7 +3898,7 @@ new-msa/                          ← root (Composite Build)
 
 각 빌드가 독립적이므로, Version Catalog를 모듈별로 따로 만들면 같은 버전을 6곳에 중복 선언해야 한다.
 
-#### 해결: root에 1개의 toml, 모든 빌드에서 공유
+##### 해결: root에 1개의 toml, 모든 빌드에서 공유
 
 ```
 new-msa/
@@ -3920,7 +3918,7 @@ new-msa/
     └── settings.gradle.kts       ← from(files("../gradle/libs.versions.toml"))
 ```
 
-#### settings.gradle.kts — 공유 toml 참조
+##### settings.gradle.kts — 공유 toml 참조
 
 Composite Build에서는 각 included build가 독립 빌드이므로 `gradle/libs.versions.toml` 자동 인식이 안 된다.
 `dependencyResolutionManagement`로 명시적으로 경로를 지정해야 한다:
@@ -3943,7 +3941,7 @@ include("fax-batch")
 include("fax-scheduler")
 ```
 
-#### parent build.gradle.kts — Version Catalog 적용
+##### parent build.gradle.kts — Version Catalog 적용
 
 ```kotlin
 // fax/build.gradle.kts (parent)
@@ -3966,7 +3964,7 @@ subprojects {
 }
 ```
 
-#### submodule build.gradle.kts — 의존성 alias
+##### submodule build.gradle.kts — 의존성 alias
 
 ```kotlin
 // fax/fax-api/build.gradle.kts (submodule)
@@ -3992,7 +3990,7 @@ dependencies {
 }
 ```
 
-#### Composite Build에서 Version Catalog가 적용되지 않는 것
+##### Composite Build에서 Version Catalog가 적용되지 않는 것
 
 | 항목               | Version Catalog 적용                | 이유                                                                         |
 |------------------|-----------------------------------|----------------------------------------------------------------------------|
@@ -4003,9 +4001,9 @@ dependencies {
 
 ---
 
-## 23. Repository 레이어 분리 — 왜 jOOQ를 Service에서 분리했는가
+### 23. Repository 레이어 분리 — 왜 jOOQ를 Service에서 분리했는가
 
-### R2DBC에서 Repository 접근 방식 3가지
+#### R2DBC에서 Repository 접근 방식 3가지
 
 | 방식                     | 설명                                | 적합한 경우                           |
 |------------------------|-----------------------------------|----------------------------------|
@@ -4013,7 +4011,7 @@ dependencies {
 | **jOOQ + @Repository** | 직접 `@Repository` 클래스에 jOOQ 쿼리 작성  | 복잡한 쿼리, 타입 안전 SQL이 필요할 때 (현재 채택) |
 | jOOQ를 Service에 직접      | Service에서 DSLContext 직접 사용        | 예제/프로토타입, 쿼리가 몇 개 안 될 때          |
 
-### jOOQ와 R2DBC는 다른 역할
+#### jOOQ와 R2DBC는 다른 역할
 
 ```
 R2DBC  — DB와 논블로킹으로 통신하는 드라이버 (데이터를 어떻게 주고받을까)
@@ -4030,7 +4028,7 @@ R2DBC + jOOQ        ← 현재 fax-reactive (채택)
 R2DBC + Spring Data R2DBC  ← 가능
 ```
 
-### 분리 효과
+#### 분리 효과
 
 실제 코드는 4장 참고. 분리 전후 비교:
 
@@ -4060,14 +4058,14 @@ class FaxServiceImpl(private val faxRepository: FaxRepository) {
 }
 ```
 
-### Spring Data R2DBC vs jOOQ — 상세 비교
+#### Spring Data R2DBC vs jOOQ — 상세 비교
 
 현재 프로젝트에 두 방식 모두 구현되어 있다:
 
 - `FaxRepository` — jOOQ (복잡한 쿼리, 동적 조건)
 - `FaxCrudRepository` — Spring Data R2DBC (단순 CRUD)
 
-#### Spring Data R2DBC — 인터페이스만 선언
+##### Spring Data R2DBC — 인터페이스만 선언
 
 ```kotlin
 interface FaxCrudRepository : ReactiveCrudRepository<Fax, Long> {
@@ -4084,7 +4082,7 @@ interface FaxCrudRepository : ReactiveCrudRepository<Fax, Long> {
 인터페이스만 선언하면 Spring이 구현체를 자동 생성한다.
 `findById()`, `save()`, `delete()`, `count()` 등 기본 CRUD는 `ReactiveCrudRepository`에 이미 있다.
 
-#### 도메인 클래스 — Spring Data R2DBC 어노테이션 추가
+##### 도메인 클래스 — Spring Data R2DBC 어노테이션 추가
 
 ```kotlin
 @Table("faxes")                            // ← Spring Data R2DBC가 테이블 인식
@@ -4108,7 +4106,7 @@ jOOQ는 이 어노테이션을 완전히 무시하므로 양쪽 모두 같은 �
 참고: `sendDT` → 자동 변환하면 `send_d_t`가 되므로 `@Column("send_dt")` 명시가 필요하다.
 나머지 필드(`sendStatus` → `send_status`, `frNumber` → `fr_number`)는 자동 변환이 정확하다.
 
-#### 동적 쿼리에서의 차이
+##### 동적 쿼리에서의 차이
 
 ```kotlin
 // jOOQ — 동적 조건을 코드로 조립 (타입 안전)
@@ -4130,7 +4128,7 @@ fun search(status: String?): Flux<Fax>   // 오타 → 런타임 에러
 jOOQ는 조건을 **코드로 동적 조립**하지만, Spring Data R2DBC는 SQL 문자열에 조건을 모두 넣어야 한다.
 조건이 3~4개 이상이면 SQL이 복잡해지고, 오타를 컴파일 시점에 잡을 수 없다.
 
-#### 비교표
+##### 비교표
 
 |               | Spring Data R2DBC                  | jOOQ                                  |
 |---------------|------------------------------------|---------------------------------------|
@@ -4143,7 +4141,7 @@ jOOQ는 조건을 **코드로 동적 조립**하지만, Spring Data R2DBC는 SQL
 | MyBatis 전환    | 패러다임 다름 (SQL → 메서드명)               | **자연스러움** (SQL → SQL DSL)             |
 | Record 매핑     | **자동** (`@Table`, `@Column`)       | 수동 (`toFax(record)`)                  |
 
-#### 현재 구조 — 양쪽 병행
+##### 현재 구조 — 양쪽 병행
 
 ```
 FaxCrudRepository (Spring Data R2DBC)
@@ -4156,7 +4154,7 @@ FaxRepository (jOOQ)
 양쪽 모두 같은 `Fax` data class를 공유한다.
 jOOQ는 `@Table`, `@Id` 어노테이션을 무시하고, Spring Data R2DBC는 jOOQ 생성 코드를 모른다.
 
-#### `@Id`와 save() 동작
+##### `@Id`와 save() 동작
 
 ```kotlin
 // @Id가 null → INSERT
@@ -4174,9 +4172,9 @@ jOOQ에서는 `insert()`, `update()`를 명시적으로 호출해야 한다.
 
 ---
 
-## 24. jOOQ 코드 생성 — schema.sql → 타입 안전 클래스 자동 생성
+### 24. jOOQ 코드 생성 — schema.sql → 타입 안전 클래스 자동 생성
 
-### jOOQ는 스키마를 어떻게 아는가?
+#### jOOQ는 스키마를 어떻게 아는가?
 
 jOOQ는 2가지 방식으로 테이블/컬럼 정보를 인식한다:
 
@@ -4185,7 +4183,7 @@ jOOQ는 2가지 방식으로 테이블/컬럼 정보를 인식한다:
 | **코드 생성 (표준/권장)** | DB 또는 SQL 파일을 읽고 Java/Kotlin 클래스 자동 생성                               | 자동 — DB 스키마와 100% 일치 보장 |
 | 수동 DSL            | `DSL.table("faxes")`, `DSL.field("fax_seq", Long::class.java)` 직접 작성 | 수동 — 오타/타입 불일치 가능       |
 
-### 코드 생성 소스 3가지
+#### 코드 생성 소스 3가지
 
 | 소스              | 설명                               | DB 접속 필요          |
 |-----------------|----------------------------------|-------------------|
@@ -4195,9 +4193,9 @@ jOOQ는 2가지 방식으로 테이블/컬럼 정보를 인식한다:
 
 DDL 기반을 선택한 이유: CI/CD에서 DB 접속 없이 빌드 가능, 기존 `schema.sql` 재활용.
 
-### DDL 기반 vs DB 접속 기반 — 상세 비교
+#### DDL 기반 vs DB 접속 기반 — 상세 비교
 
-#### 빌드 환경 의존성
+##### 빌드 환경 의존성
 
 |            | DDL 기반              | DB 접속 기반                       |
 |------------|---------------------|--------------------------------|
@@ -4207,7 +4205,7 @@ DDL 기반을 선택한 이유: CI/CD에서 DB 접속 없이 빌드 가능, 기�
 
 DDL 기반의 가장 큰 장점은 **빌드에 외부 의존이 없다**는 것.
 
-#### 스키마 정확도
+##### 스키마 정확도
 
 |                      | DDL 기반                          | DB 접속 기반                |
 |----------------------|---------------------------------|-------------------------|
@@ -4221,7 +4219,7 @@ DDL 기반의 가장 큰 장점은 **빌드에 외부 의존이 없다**는 것.
 
 DB 접속 기반의 가장 큰 장점은 **DB의 실제 상태를 100% 반영**한다는 것.
 
-#### 스키마 불일치 위험
+##### 스키마 불일치 위험
 
 ```
 DDL 기반:
@@ -4239,7 +4237,7 @@ DB 접속:
 | 불일치 위험                   | DB를 직접 수정하면 놓침    | schema.sql 업데이트를 깜빡하면 놓침              |
 | Flyway와 궁합               | 별도 관리 필요          | **좋음** — Flyway가 DB를 관리, jOOQ가 DB를 읽음 |
 
-#### Flyway와의 조합
+##### Flyway와의 조합
 
 ```
 schema.sql 방식 (현재):
@@ -4254,7 +4252,7 @@ Flyway + DB 접속 방식 (실무 표준):
   └─ Flyway가 DB를 관리, jOOQ가 DB를 읽음 → 역할 분리 명확
 ```
 
-#### DB 접속 방식 설정 예시
+##### DB 접속 방식 설정 예시
 
 ```kotlin
 // build.gradle.kts — DB 접속 기반으로 변경 시
@@ -4284,7 +4282,7 @@ jooq {
 }
 ```
 
-#### 실무 선택 기준
+##### 실무 선택 기준
 
 | 상황                 | 권장 방식      | 이유                       |
 |--------------------|------------|--------------------------|
@@ -4298,7 +4296,7 @@ jooq {
 현재 fax-reactive는 테이블만 사용하고 Flyway도 없으므로 DDL 기반이 적합.
 나중에 뷰/함수를 쓰거나 Flyway를 도입하면 DB 접속 방식으로 전환.
 
-### 설정 — build.gradle.kts
+#### 설정 — build.gradle.kts
 
 ```kotlin
 plugins {
@@ -4378,7 +4376,7 @@ idea {
 }
 ```
 
-### 빌드 흐름
+#### 빌드 흐름
 
 ```
 schema.sql → jooqCodegen → compileKotlin → compileJava → test → build
@@ -4394,7 +4392,7 @@ schema.sql → jooqCodegen → compileKotlin → compileJava → test → build
               └── FaxesRecord.java  ← 레코드 클래스
 ```
 
-### 자동 생성된 Faxes 클래스 (핵심 부분)
+#### 자동 생성된 Faxes 클래스 (핵심 부분)
 
 ```java
 public class Faxes extends TableImpl<FaxesRecord> {
@@ -4412,7 +4410,7 @@ public class Faxes extends TableImpl<FaxesRecord> {
 }
 ```
 
-### 수동 DSL vs 자동 생성 비교
+#### 수동 DSL vs 자동 생성 비교
 
 ```kotlin
 // Before: 수동 DSL — 타입을 개발자가 지정 (오타/불일치 위험)
@@ -4438,7 +4436,7 @@ import com . knet . msa . fax . reactive . jooq . tables . Faxes . FAXES
 | PK/인덱스 정보   | 없음                    | `Keys.java`, `Indexes.java`에 포함     |
 | 빌드 의존       | 없음                    | Gradle 플러그인 필요                      |
 
-### Repository에서 사용
+#### Repository에서 사용
 
 자동 생성된 `FAXES` 상수를 import해서 타입 안전 쿼리를 작성한다 (전체 코드는 4장 참고):
 
@@ -4475,7 +4473,7 @@ class FaxRepository(private val dsl: DSLContext) {
 
 수동 DSL에서 있었던 `Timestamp ↔ LocalDateTime` 변환 문제가 자동 생성에서는 발생하지 않는다.
 
-### 도메인이 많아졌을 때의 구조
+#### 도메인이 많아졌을 때의 구조
 
 ```
 build/generated-sources/jooq/    ← 자동 생성 (schema.sql → jooqCodegen)
@@ -4501,7 +4499,7 @@ src/main/kotlin/
 `table/` 패키지가 사라지고 `build/generated-sources/jooq/`로 대체된다.
 schema.sql에 테이블을 추가하면 `jooqCodegen` 재실행만으로 새 클래스가 자동 생성된다.
 
-### 레이어별 jOOQ 의존 여부
+#### 레이어별 jOOQ 의존 여부
 
 | 레이어                             | jOOQ 의존 | 역할                         |
 |---------------------------------|---------|----------------------------|
@@ -4512,12 +4510,12 @@ schema.sql에 테이블을 추가하면 `jooqCodegen` 재실행만으로 새 클
 
 ---
 
-## 25. AOP 응답 래핑 — ReactiveApiResponse
+### 25. AOP 응답 래핑 — ReactiveApiResponse
 
 기존 MVC 모듈(`fax-api`)의 `FaxApiAspect`와 동일한 역할:
 컨트롤러 반환값을 `ReactiveApiResponse`로 감싸고, 실행 시간(duration)을 측정한다.
 
-### MVC AOP vs WebFlux AOP — 핵심 차이
+#### MVC AOP vs WebFlux AOP — 핵심 차이
 
 | 항목                   | MVC (`FaxApiAspect`)     | WebFlux (`ReactiveApiAspect`)          |
 |----------------------|--------------------------|----------------------------------------|
@@ -4527,7 +4525,7 @@ schema.sql에 테이블을 추가하면 `jooqCodegen` 재실행만으로 새 클
 | RequestContextHolder | ThreadLocal로 접근 가능       | **사용 불가** (Netty 스레드 풀)                |
 | 반환 타입 제약             | 없음 (런타임 타입으로 직렬화)        | **컨트롤러 반환 타입을 `Any`로 선언 필요**           |
 
-### Spring Framework 7의 suspend 함수 처리
+#### Spring Framework 7의 suspend 함수 처리
 
 Spring Framework 7 + Spring AOP 조합에서 suspend 함수의 `proceed()` 동작:
 
@@ -4550,7 +4548,7 @@ AOP:    proceed() → MonoOnErrorResume 반환 (Mono!)
 `IllegalArgumentException: Mono context cannot contain job in it` 에러가 발생한다.
 Spring의 코루틴 컨텍스트에 `Job`이 포함되어 있어서 새로운 `mono {}` 블록을 만들 수 없기 때문.
 
-### Jackson 3 타입 호환 문제와 해결
+#### Jackson 3 타입 호환 문제와 해결
 
 **문제**: WebFlux는 컨트롤러 메서드의 **선언된 반환 타입**으로 Jackson 직렬화를 수행한다.
 
@@ -4585,7 +4583,7 @@ suspend fun getFax(): Any
 
 `Any`로 선언하면 Jackson이 런타임 타입(`ReactiveApiResponse`)을 그대로 사용한다.
 
-### AOP vs WebFilter — 장단점 비교
+#### AOP vs WebFilter — 장단점 비교
 
 | 항목             | AOP (@Around)             | WebFilter                        |
 |----------------|---------------------------|----------------------------------|
@@ -4597,7 +4595,7 @@ suspend fun getFax(): Any
 | **구현 복잡도**     | 낮음                        | 중간 (ServerHttpResponseDecorator) |
 | **에러 응답 래핑**   | `@ExceptionHandler`와 조합   | 자체 에러 처리 필요                      |
 
-### ReactiveApiAspect 코드
+#### ReactiveApiAspect 코드
 
 ```kotlin
 @Aspect
@@ -4630,7 +4628,7 @@ implementation(libs.spring.aop)       // org.springframework:spring-aop
 implementation(libs.aspectjweaver)    // org.aspectj:aspectjweaver
 ```
 
-### ReactiveApiResponse 코드
+#### ReactiveApiResponse 코드
 
 ```kotlin
 @JsonPropertyOrder("status", "code", "message", "duration", "data")
@@ -4675,9 +4673,9 @@ data class ReactiveApiResponse<T>(
 
 ---
 
-## 26. Reactor Context + MDC 로그 전파
+### 26. Reactor Context + MDC 로그 전파
 
-### 문제: WebFlux에서 MDC가 안 되는 이유
+#### 문제: WebFlux에서 MDC가 안 되는 이유
 
 MDC = Mapped Diagnostic Context — 로그에 요청별 추적 정보를 자동으로 넣어주는 SLF4J/Logback 기능입니다.
 
@@ -4702,7 +4700,7 @@ WebFlux (Event Loop):
 
 ThreadLocal은 스레드에 묶이므로, 스레드가 바뀌면 MDC 데이터가 사라진다.
 
-### 해결: Reactor Context + Micrometer Context Propagation
+#### 해결: Reactor Context + Micrometer Context Propagation
 
 Reactor Context는 구독 체인을 따라 전파되는 **불변 맵**이다.
 스레드가 아니라 **구독(subscription)에 묶이므로** 스레드가 바뀌어도 유지된다.
@@ -4716,7 +4714,7 @@ Reactor Context:
 Spring Boot 4.0.2에는 `micrometer-context-propagation`이 포함되어 있어,
 Reactor Context ↔ ThreadLocal(MDC)을 **자동으로** 브릿지한다.
 
-### 구현 1: 자동 컨텍스트 전파 활성화
+#### 구현 1: 자동 컨텍스트 전파 활성화
 
 ```kotlin
 @SpringBootApplication
@@ -4731,7 +4729,7 @@ fun main(args: Array<String>) {
 
 이 한 줄로 Reactor Context에 저장된 값이 ThreadLocal(MDC)로 자동 복사된다.
 
-### 구현 2: WebFilter — 요청별 requestId 생성
+#### 구현 2: WebFilter — 요청별 requestId 생성
 
 ```kotlin
 @Component
@@ -4753,7 +4751,7 @@ class RequestIdFilter : WebFilter {
 `contextWrite`로 Reactor Context에 requestId를 저장한다.
 `Hooks.enableAutomaticContextPropagation()` 덕분에 이 값이 MDC에 자동 전파된다.
 
-### 구현 3: MDC ThreadLocalAccessor 등록
+#### 구현 3: MDC ThreadLocalAccessor 등록
 
 Micrometer Context Propagation이 MDC와 브릿지하려면 `ThreadLocalAccessor`를 등록해야 한다:
 
@@ -4773,7 +4771,7 @@ class ContextPropagationConfig {
 }
 ```
 
-### 구현 4: logback 패턴에 requestId 추가
+#### 구현 4: logback 패턴에 requestId 추가
 
 ```xml
 <!-- logback-spring.xml -->
@@ -4792,7 +4790,7 @@ class ContextPropagationConfig {
 
 `%X{requestId:-}`가 MDC에서 requestId를 읽어서 출력한다. 없으면 빈 문자열.
 
-### 로그 출력 예시
+#### 로그 출력 예시
 
 ```
 10:30:01.123 [reactor-http-nio-2] [a1b2c3d4] DEBUG FaxController - searchFaxes started
@@ -4803,7 +4801,7 @@ class ContextPropagationConfig {
 
 스레드가 `nio-2` → `nio-5`로 바뀌었지만 requestId `a1b2c3d4`는 유지된다.
 
-### 전체 흐름
+#### 전체 흐름
 
 ```
 클라이언트 → WebFilter: requestId 생성 → Reactor Context에 저장
@@ -4819,7 +4817,7 @@ Repository → Mono.from(dsl...) → 스레드 반환
 응답 전송
 ```
 
-### Coroutine Context 자동 브릿지
+#### Coroutine Context 자동 브릿지
 
 `Hooks.enableAutomaticContextPropagation()` 활성화 시,
 `kotlinx-coroutines-reactor`가 Reactor Context를 Coroutine Context로 자동 전파한다. 별도 설정 불필요.
@@ -4834,7 +4832,7 @@ suspend fun example() {
 
 보통은 MDC 자동 전파로 충분하므로 직접 접근할 일은 드물다.
 
-### 의존성
+#### 의존성
 
 ```kotlin
 // build.gradle.kts — 이미 포함된 것들
@@ -4846,7 +4844,7 @@ implementation(libs.micrometer.registry.prometheus)       // Micrometer (context
 Spring Boot 4.0.2의 Micrometer BOM이 `context-propagation` 모듈을 자동 포함한다.
 별도 의존성 추가 불필요.
 
-### MVC vs WebFlux MDC 비교
+#### MVC vs WebFlux MDC 비교
 
 |              | MVC                      | WebFlux                                                             |
 |--------------|--------------------------|---------------------------------------------------------------------|
@@ -4856,7 +4854,7 @@ Spring Boot 4.0.2의 Micrometer BOM이 `context-propagation` 모듈을 자동 �
 | 스레드 전환 시     | 문제없음 (스레드 고정)            | **자동 전파** (Context Propagation)                                     |
 | 로그 패턴        | 동일 (`%X{requestId}`)     | 동일                                                                  |
 
-### 왜 중요한가 — 운영에서 로그 추적
+#### 왜 중요한가 — 운영에서 로그 추적
 
 requestId 없이 동시에 100명이 요청하면:
 
@@ -4882,7 +4880,7 @@ requestId가 있으면:
 
 → `grep a1b2c3d4`로 **한 요청의 전체 흐름만 뽑아볼 수 있음**
 
-### MVC에서는 스레드 이름으로 추적이 됐다
+#### MVC에서는 스레드 이름으로 추적이 됐다
 
 MVC는 요청 끝날 때까지 스레드가 고정:
 
@@ -4895,7 +4893,7 @@ MVC는 요청 끝날 때까지 스레드가 고정:
 
 → `Thread-1`로 grep하면 한 요청 추적 가능. **추적이 공짜.**
 
-### WebFlux에서는 스레드가 바뀌니까 안 된다
+#### WebFlux에서는 스레드가 바뀌니까 안 된다
 
 WebFlux는 중간에 스레드를 반환하고 다른 스레드에서 재개:
 
@@ -4912,7 +4910,7 @@ WebFlux는 중간에 스레드를 반환하고 다른 스레드에서 재개:
 그래서 스레드가 아니라 **requestId라는 고유 태그**를 붙여서 추적해야 한다.
 **MVC는 스레드 = 요청이라 추적이 공짜, WebFlux는 스레드 ≠ 요청이라 직접 만들어야 한다.**
 
-### NIO 스레드 이름의 의미
+#### NIO 스레드 이름의 의미
 
 로그에 나오는 `reactor-http-nio-2`의 의미:
 
@@ -4934,9 +4932,9 @@ MVC의 서블릿 스레드는 `http-nio-8080-exec-1`, WebFlux의 Netty 스레드
 
 ---
 
-## 27. Global Error Handling — @ControllerAdvice
+### 27. Global Error Handling — @ControllerAdvice
 
-### 현재 문제
+#### 현재 문제
 
 FaxController에서 예외가 발생하면 Spring 기본 에러 응답이 나간다:
 
@@ -4952,7 +4950,7 @@ FaxController에서 예외가 발생하면 Spring 기본 에러 응답이 나간
 
 이건 ReactiveApiResponse 형식이 아니다. 정상 응답은 AOP(25장)가 감싸주지만, 에러 응답은 감싸지 않는다.
 
-### 목표: 에러도 ReactiveApiResponse로 통일
+#### 목표: 에러도 ReactiveApiResponse로 통일
 
 ```json
 {
@@ -4964,7 +4962,7 @@ FaxController에서 예외가 발생하면 Spring 기본 에러 응답이 나간
 }
 ```
 
-### 비즈니스 예외 클래스
+#### 비즈니스 예외 클래스
 
 ```kotlin
 open class BusinessException(
@@ -4980,7 +4978,7 @@ class FaxSendException(message: String, cause: Throwable? = null) :
     BusinessException("FAX_SEND_FAILED", message, cause)
 ```
 
-### 구현: @ControllerAdvice + @ExceptionHandler
+#### 구현: @ControllerAdvice + @ExceptionHandler
 
 ```kotlin
 @ControllerAdvice
@@ -5066,7 +5064,7 @@ class GlobalExceptionHandler {
 }
 ```
 
-### Controller 수정
+#### Controller 수정
 
 ```kotlin
 // Before — ResponseStatusException 직접 사용
@@ -5084,7 +5082,7 @@ suspend fun getFax(@PathVariable faxSeq: Long): Any {
 }
 ```
 
-### AOP(25장)와 @ExceptionHandler의 실행 순서
+#### AOP(25장)와 @ExceptionHandler의 실행 순서
 
 ```
 요청 → AOP (@Around) → Controller (suspend) → Service → Repository
@@ -5103,12 +5101,12 @@ suspend fun getFax(@PathVariable faxSeq: Long): Any {
 
 둘 다 같은 `ReactiveApiResponse` 형식이므로 클라이언트가 일관된 응답을 받는다.
 
-### Spring Framework 7 + suspend fun
+#### Spring Framework 7 + suspend fun
 
 Spring Framework 7에서 `@ExceptionHandler`에 `suspend fun`을 사용할 수 있다.
 Spring이 내부적으로 `suspend fun`을 `Mono`로 변환하여 처리한다.
 
-### 응답 형식 비교 — 정상 vs 에러
+#### 응답 형식 비교 — 정상 vs 에러
 
 ```json
 // 정상 (AOP가 래핑)
@@ -5142,7 +5140,7 @@ Spring이 내부적으로 `suspend fun`을 `Mono`로 변환하여 처리한다.
 }
 ```
 
-### MVC vs WebFlux 에러 처리 비교
+#### MVC vs WebFlux 에러 처리 비교
 
 |                   | MVC                               | WebFlux                           |
 |-------------------|-----------------------------------|-----------------------------------|
@@ -5154,9 +5152,9 @@ Spring이 내부적으로 `suspend fun`을 `Mono`로 변환하여 처리한다.
 
 ---
 
-## 28. WebClient — 외부 API 호출
+### 28. WebClient — 외부 API 호출
 
-### RestTemplate vs WebClient
+#### RestTemplate vs WebClient
 
 |            | RestTemplate              | WebClient            |
 |------------|---------------------------|----------------------|
@@ -5169,7 +5167,7 @@ Spring이 내부적으로 `suspend fun`을 `Mono`로 변환하여 처리한다.
 WebFlux 환경에서 RestTemplate을 쓰면 이벤트 루프가 블로킹된다.
 외부 API 호출은 반드시 WebClient를 사용해야 한다.
 
-### Bean 설정 (Timeout 포함)
+#### Bean 설정 (Timeout 포함)
 
 데모용으로 [JSONPlaceholder](https://jsonplaceholder.typicode.com) (공개 REST 테스트 API) 사용.
 실제 운영에서는 팩스 벤더 API URL로 교체.
@@ -5202,7 +5200,7 @@ class WebClientConfig {
 
 운영에서는 반드시 timeout을 설정해야 한다. 기본값(무제한)이면 외부 서버 장애 시 커넥션이 무한 대기.
 
-### DTO — JSONPlaceholder 응답 매핑
+#### DTO — JSONPlaceholder 응답 매핑
 
 ```kotlin
 // client/JsonPlaceholderPost.kt
@@ -5247,7 +5245,7 @@ JSONPlaceholder API 응답 예시:
 ]
 ```
 
-### 기본 사용법 — Coroutine
+#### 기본 사용법 — Coroutine
 
 ```kotlin
 // client/JsonPlaceholderClient.kt
@@ -5280,7 +5278,7 @@ class JsonPlaceholderClient(
 
 `bodyToFlux<T>().asFlow()`는 `Flux`를 Kotlin `Flow`로 변환하여 대량 데이터를 한 건씩 스트리밍한다.
 
-### 에러 처리 — onStatus
+#### 에러 처리 — onStatus
 
 ```kotlin
 suspend fun getPost(postId: Int): JsonPlaceholderPost {
@@ -5304,7 +5302,7 @@ suspend fun getPost(postId: Int): JsonPlaceholderPost {
 `onStatus`로 HTTP 상태 코드별 에러를 커스텀 예외로 변환한다.
 에러 핸들러가 없으면 4xx/5xx에서 `WebClientResponseException`이 발생한다.
 
-### Retry — 지수 백오프
+#### Retry — 지수 백오프
 
 ```kotlin
 suspend fun createPost(post: JsonPlaceholderPost): JsonPlaceholderPost {
@@ -5342,7 +5340,7 @@ suspend fun createPost(post: JsonPlaceholderPost): JsonPlaceholderPost {
 | `.maxBackoff(10s)`     | 백오프 최대 간격                   |
 | `.jitter(0.5)`         | 50% 랜덤 지터 (동시 재시도 방지)       |
 
-### 데모 컨트롤러 — 직접 호출 테스트
+#### 데모 컨트롤러 — 직접 호출 테스트
 
 ```kotlin
 // controller/ExternalApiController.kt
@@ -5405,7 +5403,7 @@ curl -X POST http://localhost:43010/api/external/posts \
 }
 ```
 
-### 로그와 requestId 전파
+#### 로그와 requestId 전파
 
 WebClient는 Reactor Context를 자동 전파한다.
 26장에서 설정한 requestId가 외부 API 호출 중에도 MDC에 유지된다.
@@ -5418,7 +5416,7 @@ WebClient는 Reactor Context를 자동 전파한다.
                               → 외부 서비스 로그에서도 같은 ID로 추적 가능
 ```
 
-### RestTemplate에서 마이그레이션
+#### RestTemplate에서 마이그레이션
 
 ```kotlin
 // Before (RestTemplate — 블로킹)
@@ -5435,7 +5433,7 @@ val response = webClient.get()
 
 코드 구조는 비슷하지만, WebClient는 논블로킹이므로 이벤트 루프를 차단하지 않는다.
 
-### 테스트 — MockWebServer
+#### 테스트 — MockWebServer
 
 운영 코드에서 실제 외부 API를 호출하면 테스트가 불안정해진다.
 MockWebServer로 외부 API를 가짜로 띄워서 테스트한다.
@@ -5507,7 +5505,7 @@ class JsonPlaceholderClientTests {
 testImplementation("com.squareup.okhttp3:mockwebserver")
 ```
 
-### 비교표 — 외부 API 호출 방식
+#### 비교표 — 외부 API 호출 방식
 
 | 방식                     | I/O     | WebFlux 호환    | Coroutine            | 용도                       |
 |------------------------|---------|---------------|----------------------|--------------------------|
@@ -5520,11 +5518,11 @@ WebFlux에서는 **WebClient가 유일한 정답**이다.
 
 ---
 
-## FIXME: commons-util로 공통 모듈 추출
+### FIXME: commons-util로 공통 모듈 추출
 
 리액티브 모듈이 2개 이상 생기면, 아래 config들을 `commons-util/r2dbc-util`로 추출할 것.
 
-### 추출 대상
+#### 추출 대상
 
 | 현재 위치 (fax-reactive)    | 추출 후 (commons-util/r2dbc-util) | 역할                                                      |
 |-------------------------|--------------------------------|---------------------------------------------------------|
@@ -5532,7 +5530,7 @@ WebFlux에서는 **WebClient가 유일한 정답**이다.
 | `JooqConfig.kt`         | `JooqUtil.kt`                  | DSLContext 생성 유틸                                        |
 | `SecurityConfig.kt`     | `ReactiveSecurityUtil.kt`      | WebFlux SecurityFilterChain 생성 유틸                       |
 
-### 추출 후 각 모듈에서의 사용 예시
+#### 추출 후 각 모듈에서의 사용 예시
 
 ```kotlin
 // fax-reactive/config/FaxReactiveConfig.kt
@@ -5556,7 +5554,7 @@ class DowntimeReactiveConfig {
 }
 ```
 
-### 참고: 기존 JDBC 패턴과 동일한 구조
+#### 참고: 기존 JDBC 패턴과 동일한 구조
 
 ```
 commons-util/

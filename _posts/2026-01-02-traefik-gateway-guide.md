@@ -4,8 +4,6 @@ title: Traefik Gateway 설정 가이드
 tags: [devops]
 ---
 
-# Traefik Gateway 로컬 개발 환경 구축 가이드
-
 ## 개요
 
 마이크로서비스 아키텍처에서 각 서비스가 다른 포트에서 실행되면 프론트엔드에서 CORS 문제가 발생하고, 서비스별 엔드포인트 관리가 복잡해집니다. **Traefik Gateway**를 사용하면 단일 엔드포인트(`localhost:8082`)로 모든 마이크로서비스에 접근할 수 있어 이러한 문제를 해결할 수 있습니다.

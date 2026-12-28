@@ -14,7 +14,7 @@
   <ul class="post-list">
     {%- for post in posts limit: include.limit -%}
         <li class="post-item">
-          <time class="post-date" datetime="{{ post.date }}">{{- post.date | date: site.theme_config.date_format -}}</time>
+          <time class="post-date" datetime="{{ post.date | date_to_xmlschema }}">{{- post.date | date: site.theme_config.date_format -}}</time>
           <a class="post-link" href="{{ post.url | relative_url }}">{{ post.title }}</a>
         </li>
     {%- endfor -%}

@@ -5,14 +5,14 @@ tags: [docker]
 ---
 
 
-## 도커 컴포즈 설치 확인
+### 도커 컴포즈 설치 확인
 ~~~
 docker-compose version
 ~~~
 
 ------------------------------------------------------------------------
 
-## docker-compose.yml
+### docker-compose.yml
 
 ~~~yml
 version: '2'
@@ -41,15 +41,15 @@ services:
 
 ------------------------------------------------------------------------
 
-# 도커 컴포즈 문법
+## 도커 컴포즈 문법
 
-## version
+### version
 ~~~
 version: '3'   
 ~~~
 docker-compose.yml 파일의 명세 버전, 버전에 따라 지원하는 도커 엔진 버전도 다름
 
-## services
+### services
 ~~~
 services:
  postgres:
@@ -59,7 +59,7 @@ services:
  ~~~
 실행할 컨테이너 정의 docker run --name django과 같다고 생각할 수 있음
 
-## image
+### image
 ~~~
 services:
  django:
@@ -67,7 +67,7 @@ services:
  ~~~
 컨테이너에 사용할 이미지 이름과 태그 태그를 생략하면 latest 이미지가 없으면 자동으로 pull
 
-## ports
+### ports
 ~~~
 services:
  django:
@@ -77,7 +77,7 @@ services:
 ~~~
 컨테이너와 연결할 포트(들) {호스트 포트}:{컨테이너 포트}
 
-## environment
+### environment
 ~~~
 services:
  mysql:
@@ -88,7 +88,7 @@ services:
 - 컨테이너에서 사용할 환경변수(들)
 - {환경변수 이름}:{값}
 
-## volumes
+### volumes
 ~~~
 services:
  django:
@@ -99,7 +99,7 @@ services:
 - 마운트하려는 디렉터리(들)
 - {호스트 디렉터리}:{컨테이너 디렉터리}
 
-## restart
+### restart
 ~~~
 services:
  django:
@@ -111,7 +111,7 @@ services:
 - restart: on-failure
 - restart: unless-stopped
 
-## build
+### build
 ~~~
 django:
  build:
@@ -123,9 +123,9 @@ django:
 
 ------------------------------------------------------------------------
 
-# 도커 컴포즈 명령어
+## 도커 컴포즈 명령어
 
-## up
+### up
 docker-compose.yml에 정의된 컨테이너를 실행
 - docker-compose up
 - docker-compose up -d
@@ -136,45 +136,45 @@ docker-compose.yml에 정의된 컨테이너를 실행
   - 도커 이미지를 다시 빌드(build로 선언했을 때만)
 
 
-## start
+### start
 멈춘 컨테이너를 재개
 - docker-compose start
 - docker-compose start wordpress
   - wordpress 컨테이너만 재개
 
-## restart
+### restart
 컨테이너를 재시작
 - docker-compose restart
 - docker-compose restart wordpress
   - wordpress 컨테이너만 재시작
 
-## stop
+### stop
 컨테이너 멈춤
 - docker-compose stop
 - docker-compose stop wordpress
   - wordpress 컨테이너만 멈춤
 
-## down
+### down
 컨테이너를 종료하고 삭제
 - docker-compose down
 
 
-## logs
+### logs
 컨테이너의 로그
 - docker-compose logs
 - docker-compose logs -f
   - 로그 follow
 
-## ps
+### ps
 컨테이너 목록
 - docker-compose ps
 
-## exec
+### exec
 실행 중인 컨테이너에서 명령어 실행
 - docker-compose exec {컨테이너 이름} {명령어}
 - docker-compose exec wordpress bash
 
-## build
+### build
 컨테이너 build 부분에 정의된 내용대로 빌드
 - build로 선언된 컨테이너만 빌드됨
 - docker-compose build

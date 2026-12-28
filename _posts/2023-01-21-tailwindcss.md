@@ -99,7 +99,7 @@ lg 1024px @media (min-width: 1024px) { ... }
 xl 1280px @media (min-width: 1280px) { ... }
 2xl 1536px @media (min-width: 1536px) { ... }
 ```
-[https://tailwindcss.com/docs/responsive-design#mobile-first](https://tailwindcss.com/docs/responsive-design#mobile-first])
+[https://tailwindcss.com/docs/responsive-design#mobile-first](https://tailwindcss.com/docs/responsive-design#mobile-first)
 
 Customizing breakpoints
 [https://tailwindcss.com/docs/responsive-design#customizing-breakpoints](https://tailwindcss.com/docs/responsive-design#customizing-breakpoints)
@@ -173,7 +173,7 @@ plugins: [
     // ...
 ]
 ```
-[https://tailwindcss.com/docs/plugins#forms](https://tailwindcss.com/docs/plugins#forms])
+[https://tailwindcss.com/docs/plugins#forms](https://tailwindcss.com/docs/plugins#forms)
 [https://github.com/tailwindlabs/tailwindcss-forms](https://github.com/tailwindlabs/tailwindcss-forms)
 
 CSS **user-select** 속성은 사용자가 텍스트를 선택할 수 있는지 지정합니다.

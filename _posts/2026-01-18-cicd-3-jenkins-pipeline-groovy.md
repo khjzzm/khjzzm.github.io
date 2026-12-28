@@ -10,8 +10,6 @@ tags: [ jenkins, devops ]
 > - **Part 3: Jenkins Pipeline + Groovy 기초** (현재 글)
 > - [Part 4: App-Builder Plugin 실전 분석](/2026/01/cicd-4-app-builder-plugin)
 
-# Jenkins Pipeline 기초 학습
-
 ## 목차
 
 1. [Jenkins Pipeline 개요](#1-jenkins-pipeline-개요)

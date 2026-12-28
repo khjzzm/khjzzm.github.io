@@ -4,7 +4,6 @@ title: 달라이브 출석체크 이벤트 전략패턴 적용
 tags: [design-pattern]
 ---
 
-# 출석체크(방송/청취) 이벤트 코드 리뷰
 ## /attendance/status 엔드포인트의 전략패턴(Strategy Pattern) 적용 사례
 
 ---

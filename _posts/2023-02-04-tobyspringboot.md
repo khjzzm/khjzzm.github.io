@@ -119,7 +119,7 @@ WebClient가 request를 요청하면 Web Container가 동적 페이지를 구성
 
 스프링 부트 프로젝트 생성
 
-- 웹 Spring Initializr - [https://start.sprin.io](https://start.sprin.io)
+- 웹 Spring Initializr - [https://start.spring.io](https://start.spring.io)
 - IDE 의 Spring Initializr 프로젝트 생성 메뉴
 - Spring Boot CLI
     1. spring shell

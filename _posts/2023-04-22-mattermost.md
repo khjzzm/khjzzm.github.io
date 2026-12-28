@@ -20,7 +20,7 @@ https://your-mattermost-server.com/hooks/xxx-generatedkey-xxx
 ~~~
 
 ### 수신 웹후크 사용
-~~~http request
+~~~http
 POST /hooks/xxx-generatedkey-xxx HTTP/1.1
 Host: your-mattermost-server.com
 Content-Type: application/json
@@ -36,7 +36,7 @@ curl -i -X POST -H 'Content-Type: application/json' -d '{"text": "Hello, this is
 ~~~
 
 #### response
-~~~http request
+~~~http
 HTTP/1.1 200 OK
 Content-Type: text/plain
 X-Request-Id: hoan6o9ws7rp5xj7wu9rmysrte

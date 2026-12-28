@@ -9,7 +9,7 @@ layout: default
 <article class="post">
   <header class="post-header">
     <p class="post-meta">
-      <time datetime="{{ page.date }}">{{ page.date | date: site.theme_config.date_format }}</time>
+      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: site.theme_config.date_format }}</time>
       {%- include reading-time.html content=content -%}
       {%- if page.tags -%}
         <span class="post-tags">

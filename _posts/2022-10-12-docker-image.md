@@ -4,7 +4,7 @@ title: docker 이미지
 tags: [docker]
 ---
 
-# 이미지란
+## 이미지란
 
 도커는 레이어드 파일 시스템 기반   
 AUFS, BTRFS, Overlayfs, ...   
@@ -13,7 +13,7 @@ AUFS, BTRFS, Overlayfs, ...
 이 환경을 저장해서 새로운 이미지를 만든다   
 
 
-## 도커 이미지 만들기
+### 도커 이미지 만들기
 ~~~
 docker build -t subicura/ubuntu:git01 .
 ~~~
@@ -28,7 +28,7 @@ docker build -t {이미지명:이미지태그} {빌드 컨텍스트}
   - 필요한 경우 다른 디렉터리를 지정할 수도 있음
 
 
-## Dockerfile
+### Dockerfile
   - FROM 기본 이미지
   - RUN 쉘 명령어 실행
   - CMD 컨테이너 기본 실행 명령어 (Entrypoint의 인자로 사용)
@@ -56,7 +56,7 @@ docker build -t ubuntu:git-dockerfile .
 이처럼 도커파일로 관리하게 되면 도커 이미지의 history를 확인 할 수 있음.
 
 
-## .dockerignore
+### .dockerignore
 .gitignore와 비슷한 역할    
 도커 빌드 컨텍스트에서 지정된 패턴의 파일을 무시    
 .git이나 민감한 정보를 제외하는 용도로 주로 사용    
@@ -69,7 +69,7 @@ TDD 하듯이
 파란불(빌드 성공)이 뜰 때까지 많은 빨간불(빌드 실패)를 경험함    
 일단 파란불이 켜져도 리팩토링을 통해 더 최적화된 이미지 생성    
 
-# 도커 이미지 만들기 - 웹 애플리케이션 (nodejs)
+## 도커 이미지 만들기 - 웹 애플리케이션 (nodejs)
 
 app.js
 ~~~javascript
@@ -176,7 +176,7 @@ CMD    node app.js
 ~~~
 
 
-## FROM
+### FROM
 ~~~
 FROM [--platform=<platform>] <image>[:<tag>] [AS <name>]
 ~~~
@@ -186,7 +186,7 @@ FROM [--platform=<platform>] <image>[:<tag>] [AS <name>]
 - FROM python:3
 
 
-## COPY
+### COPY
 ~~~
 COPY [--chown=<user>:<group>] <src>... <dest>
 ~~~
@@ -195,7 +195,7 @@ COPY [--chown=<user>:<group>] <src>... <dest>
 - COPY ./app /usr/src/app   
 
 
-## RUN
+### RUN
 ~~~
 RUN <command>
 ~~~
@@ -204,7 +204,7 @@ RUN <command>
 - RUN npm install
 
 
-## WORKDIR
+### WORKDIR
 ~~~
 WORKDIR /path/to/workdir
 ~~~
@@ -212,14 +212,14 @@ WORKDIR /path/to/workdir
 - WORKDIR /app
 
 
-## EXPOSE
+### EXPOSE
 ~~~
 EXPOSE 3000
 ~~~
 컨테이너에서 사용하는 포트 정보
 - EXPOSE 8000
 
-## CMD
+### CMD
 ~~~
 CMD ["executable","param1","param2"]
 CMD command param1 param2
@@ -229,9 +229,9 @@ CMD command param1 param2
 - CMD node app.js
 
 
-# 이미지 저장소
+## 이미지 저장소
 
-## 이미지 저장 명령어
+### 이미지 저장 명령어
 - docker login
 - docker push {ID}/example
 - docker pull {ID}/example
@@ -239,7 +239,7 @@ CMD command param1 param2
 [docker hub](https://hub.docker.com)
 
 
-# 배포하기
+## 배포하기
 ~~~
 docker run -d -p 3000:3000 subicura/app
 ~~~

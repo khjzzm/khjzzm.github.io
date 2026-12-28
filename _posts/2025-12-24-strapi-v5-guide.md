@@ -4,8 +4,6 @@ title: Strapi v5 커스텀 플러그인 사용 가이드
 tags: [javascript]
 ---
 
-# Strapi v5 커스텀 플러그인 사용 가이드
-
 ## 개요
 
 `@nuxtjs/strapi` 모듈 대신 커스텀 `plugins/strapi.js`를 사용하여 Strapi v4/v5 API와 통신합니다.
