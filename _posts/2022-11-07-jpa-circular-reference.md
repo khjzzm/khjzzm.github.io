@@ -51,4 +51,4 @@ public class Member {
 
 4. 연관관계 재 설정   
 비즈니스 로직을 다시 한번 생각 해보자.  
-[Member 도메인이 Order를 조회하는 경우가 많을까?](fixme)
+Member 도메인이 Order를 조회하는 경우가 많을까?

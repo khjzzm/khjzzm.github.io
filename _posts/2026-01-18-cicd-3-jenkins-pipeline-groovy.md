@@ -503,7 +503,7 @@ pipeline {
 
 #### app-builder-plugin은 어떤 방식?
 
-> **상세 분석**: [Part 3: App-Builder Plugin 실전 분석](/2026-01-15-cicd-3-app-builder-plugin)에서 전체 구조를 다룹니다.
+> **상세 분석**: [Part 4: App-Builder Plugin 실전 분석](/2026/01/cicd-4-app-builder-plugin)에서 전체 구조를 다룹니다.
 
 현재 `app-builder-plugin`의 `build.groovy`는 **스크립트형**을 사용합니다:
 

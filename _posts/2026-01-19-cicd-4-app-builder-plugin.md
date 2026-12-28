@@ -23,7 +23,7 @@ tags: [ gradle, kotlin, devops ]
 5. [데이터 모델 - Entity](#5-데이터-모델---entity)
 6. [모듈 감지 - GetTargetsTask](#6-모듈-감지---gettargetstask)
 7. [빌드 실행 - AppBuilderTask](#7-빌드-실행---appbuildertask)
-8. [3가지 Executor](#8-3가지-executor)
+8. [3가지 Executor](#8-3가지-executor-상세)
 9. [학습 로드맵](#9-학습-로드맵)
 10. [전체 흐름 요약](#10-전체-흐름-요약)
 

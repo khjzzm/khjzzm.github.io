@@ -40,6 +40,7 @@ next.js 가장 좋은 기능은 앱에 있는 페이지들이 미리 렌더링 �
 Link 컴포넌트를 사용해야한다.
 
 ### index.js
+{% raw %}
 ~~~jsx
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -60,6 +61,7 @@ export default function NavBar() {
   );
 }
 ~~~
+{% endraw %}
 
 ## CSS Modules
 ### NavBar.module.css

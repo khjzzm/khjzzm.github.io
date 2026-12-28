@@ -126,8 +126,8 @@ pages/cart/[[..slug]].js 해주면 slug가 존재하지 않아도 받는다.
 
 ## Routing 방법
 
-- <Link href="url"><a>url로</a></Link>
-- router.push("url")
+- `<Link href="url"><a>url로</a></Link>`
+- `router.push("url")`
 
 ## Shallow Routing
 
@@ -288,7 +288,7 @@ Absolute Imports and Module Path Aliases
 404.js
 
 ## Perfomance 측정
-[https://web.dev](web.dev)
+[https://web.dev](https://web.dev)
 1. LCP(2.5s)
 2. FID(100ms)
 3. CLS(0.1)

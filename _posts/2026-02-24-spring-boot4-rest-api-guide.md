@@ -531,7 +531,7 @@ Spring Boot 4에서 외부 API를 호출하는 방법은 세 가지다.
 
 각 방식의 설정, 에러 핸들링, 재시도, 테스트 전략, 프로덕션 체크리스트 등 자세한 내용은 별도 포스트로 정리했다.
 
-> [Spring Boot 4 HTTP 클라이언트 완전 가이드 - RestClient, WebClient, @HttpExchange](/spring-boot4-http-client)
+> [Spring Boot 4 HTTP 클라이언트 완전 가이드 - RestClient, WebClient, @HttpExchange](/2026/02/spring-boot4-http-client)
 
 ---
 
@@ -692,7 +692,7 @@ class GlobalExceptionHandler {
 
 ProblemDetail의 구조, `ErrorResponseException` 상속 방식, 기존 에러 응답에서의 마이그레이션 전략 등 자세한 내용은 별도 포스트로 정리했다.
 
-> [ProblemDetail - Spring Boot 4의 표준 에러 응답](/spring-problemdetail)
+> [ProblemDetail - Spring Boot 4의 표준 에러 응답](/2026/02/spring-problemdetail)
 
 ---
 
@@ -1007,7 +1007,7 @@ management:
 
 OpenTelemetry 설정, 실제 로그 출력 예시, Actuator 헬스체크(Liveness/Readiness), 커스텀 메트릭, 프로덕션 모니터링 전략(RED/USE Method)에 대한 자세한 내용은 별도 포스트로 정리했다.
 
-> [Spring Boot 4 Observability - OpenTelemetry, Actuator, Metrics 완전 가이드](/spring-boot4-observability)
+> [Spring Boot 4 Observability - OpenTelemetry, Actuator, Metrics 완전 가이드](/2026/02/spring-boot4-observability)
 
 ---
 

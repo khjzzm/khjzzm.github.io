@@ -123,9 +123,13 @@ tags: [tag1, tag2]
 ## 로컬 개발
 
 ### Docker로 실행 (권장)
+GitHub Pages 와 같은 gem 구성(`github-pages`)으로 실행합니다.
 ```bash
-docker run --rm -v "$(pwd)":/site -p 4000:4000 bretfisher/jekyll-serve
+docker run --rm -it -v "$(pwd)":/site -p 4000:4000 ruby:3.1   sh -c "gem install github-pages --no-document && cd /tmp && jekyll serve -s /site -d /tmp/_site --host 0.0.0.0 --force_polling"
 ```
+- 첫 실행은 gem 설치로 1~2분 소요
+- `cd /tmp` 는 프로젝트의 Gemfile(gemspec, Jekyll 3.9 고정)을 Bundler 가 읽지 않게 하기 위함
+- `bretfisher/jekyll-serve` 이미지는 Ruby 4.0 이라 Jekyll 3.9 와 맞지 않아 실패함 (사용 금지)
 
 ### Ruby로 실행
 ```bash
