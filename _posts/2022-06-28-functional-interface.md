@@ -6,7 +6,7 @@ tags: [java]
 
 함수형 인터페이스는 1개의 추상 메소드를 갖고 있는 인터페이스 이다.  
 Single Abstract Method(SAM) 라고 불리기도 한다.  
-*default method, static method 는 존해도 상관없음*
+*default method, static method 는 존재해도 상관없음*
 
 ~~~java
 public interface Sam(){
@@ -52,7 +52,7 @@ func.patisserie("프랑스");
 | Predicate | T -> boolean | boolean test(T t) | 
 | Consumer | T -> void | void accept(T t) | 
 | Supplier | () -> T | T get() | 
-| Function<T,R> | T -> r | R apply(T t) | 
+| Function<T,R> | T -> R | R apply(T t) | 
 | Comparator | (T, T) -> int | int compare(T o1, T o2) | 
 | Runnable | () -> void | void run() | 
 | Callable | () -> T | V call() |

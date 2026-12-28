@@ -46,13 +46,3 @@ Content-Length: 2
 
 ok
 ~~~
-
-## 젠킨스 빌드완료 시 with Execute Shell
-
-## 서비스 1:1 문의가 들어왔을 경우 with java
-
-## API 에러로그 기능
-
-## 출퇴근 알림
-
-

@@ -248,8 +248,8 @@ CDN은 두 URL을 **다른 캐시 키**로 처리한다.
 
 ### CloudFront 설정
 
-```yaml
-# CloudFront Functions으로 정규화
+```javascript
+// CloudFront Functions으로 정규화
 function handler(event) {
     var request = event.request;
     var uri = request.uri;

@@ -1033,10 +1033,10 @@ class ApiClient(
 
 | 메서드 | 설명 |
 |--------|------|
-| `get\<T\>(path, session?)` | GET 요청 |
-| `post\<T\>(path, body, session?)` | POST 요청 |
-| `put\<T\>(path, body, session?)` | PUT 요청 |
-| `delete\<T\>(path, session?)` | DELETE 요청 |
+| `get<T>(path, session?)` | GET 요청 |
+| `post<T>(path, body, session?)` | POST 요청 |
+| `put<T>(path, body, session?)` | PUT 요청 |
+| `delete<T>(path, session?)` | DELETE 요청 |
 
 - **모든 메서드는 `inline` + `reified`** → 제네릭 타입 정보 유지, 런타임에 타입 소거 없음. `reified` 없으면 매번 `Class<T>`를 수동으로 넘겨야 하지만(`client.get("/url", Downtime::class.java)`), `reified`가 있으면 타입만 지정하면 끝(`client.get<Downtime>("/url")`). `inline`은 함수 본문을 호출 지점에 **복사**하면서 `T`를 실제 타입으로 치환하기 때문에 `reified`와 세트로 사용. 복사 방식이므로 컴파일된 바이트코드 크기는 호출 횟수만큼 늘어나지만, ApiClient 메서드가 짧고(각 10줄 이내) 호출 횟수도 MSA당 몇 개 수준이라 실질적 문제 없음
 
@@ -1182,7 +1182,7 @@ class ApiClientException(
 | 세션 읽기 | `SecurityContextHolder.getContext()` | `ReactiveSecurityContextHolder.getContext()` |
 | 요청 처리 | `HandlerInterceptor` (동기) | `WebFilter` (비동기, Mono/Flux) |
 | 예외 처리 | `@RestControllerAdvice` | `@RestControllerAdvice` + `WebExceptionHandler` |
-| 반환 타입 | `ResponseEntity\<T\>` | `Mono\<T\>` |
+| 반환 타입 | `ResponseEntity<T>` | `Mono<T>` |
 | 필터 순서 | `InterceptorRegistry` 등록 순서 | `@Order` 어노테이션 |
 
 **필터 순서 제어 방식이 다른 이유:** Servlet의 Interceptor는 `CommonsWebAutoConfiguration` 한 곳에서 `registry.addInterceptor()`로 순서대로 등록하므로 **코드 순서 = 실행 순서**. Reactive의 WebFilter는 각각 독립 `@Bean`으로 등록되어 Spring이 어떤 순서로 Bean을 생성할지 보장되지 않으므로, 각 클래스에 `@Order`를 명시적으로 붙여야 한다.
@@ -1648,8 +1648,8 @@ public class SnakeToCamelPageableArgumentResolver
 | 구 버전 파일 | 상태 | 대체 |
 |-------------|------|------|
 | `PageableInfo.java` | **제거** | `StrapiQuery.toPageable()` 사용 |
-| `SimplePage.java` | **제거** | Spring Data `Page\<T\>` 직접 사용 |
-| `SimplePageImpl.java` | **제거** | Spring Data `PageImpl\<T\>` 직접 사용 |
+| `SimplePage.java` | **제거** | Spring Data `Page<T>` 직접 사용 |
+| `SimplePageImpl.java` | **제거** | Spring Data `PageImpl<T>` 직접 사용 |
 
 ---
 
@@ -1887,8 +1887,8 @@ class ApiClient(
 |------|---|---|
 | HTTP 클라이언트 | WebClient (Reactive) | RestClient (동기) |
 | 메서드 수 | 40개+ (오버로드) | 4개 (reified 제네릭) |
-| 타입 지정 | `Class\<T\>` 파라미터 | `reified T` (자동 추론) |
-| List/Map 전용 메서드 | `getList()`, `getMap()` | `get\<List\<T\>\>()` (제네릭으로 통합) |
+| 타입 지정 | `Class<T>` 파라미터 | `reified T` (자동 추론) |
+| List/Map 전용 메서드 | `getList()`, `getMap()` | `get<List<T>>()` (제네릭으로 통합) |
 | 인증 | 수동 헤더 설정 | OAuth2ClientHttpRequestInterceptor 자동 |
 | baseUrl | 매 호출시 전체 URL | 생성자에서 baseUrl 설정, path만 전달 |
 | 에러 처리 | `.onStatus()` 체인 | `ApiClientErrorHandler` 분리 |
@@ -2163,7 +2163,7 @@ data class MyEntity(val id: Long, val name: String)
 |---|----------|------|
 | 1 | `ApiResponse` 반환 타입 제거 | 컨트롤러에서 데이터 직접 반환으로 변경 |
 | 2 | `ApiControllerAspect` 제거 | AOP 래핑 삭제 |
-| 3 | `ApiRequester` → `ApiClient` | 메서드 시그니처 변경 (`getList()` → `get\<List\<T\>\>()`) |
+| 3 | `ApiRequester` → `ApiClient` | 메서드 시그니처 변경 (`getList()` → `get<List<T>>()`) |
 | 4 | `import com.knet.commons.util.api.*` | `import com.knet.commons.web.client.*` 로 변경 |
 | 5 | `import com.knet.commons.util.session.*` | `import com.knet.commons.session.*` 로 변경 |
 | 6 | `import com.knet.commons.util.api.exception.*` | `import com.knet.commons.exception.*` 로 변경 |
@@ -2172,7 +2172,7 @@ data class MyEntity(val id: Long, val name: String)
 | 9 | `extends AbstractOAuth2ClientConfig` | `@Import(CommonsClientConfig::class)` 로 변경 |
 | 10 | `SessionSearchDto` 사용 | `@StrapiQueryParam query: StrapiQuery` 로 변경 |
 | 11 | `SnakeToCamelPageableArgumentResolver` | `StrapiQueryArgumentResolver` 자동 등록 |
-| 12 | `String[]` TypeHandler | `List\<String\>` TypeHandler로 변경 |
+| 12 | `String[]` TypeHandler | `List<String>` TypeHandler로 변경 |
 | 13 | `SessionSerializer/Deserializer` | 삭제 (Encryptor + ObjectMapper 직접 사용) |
 | 14 | `application.yml` 추가 | `knet.commons.web.enabled: true` 설정 |
 | 15 | Java → Kotlin | Session, Brand, SessionType 등 import 경로 변경 |

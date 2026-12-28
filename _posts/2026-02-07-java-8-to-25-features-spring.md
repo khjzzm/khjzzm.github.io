@@ -27,11 +27,11 @@ Java 역사상 가장 큰 변화. 함수형 프로그래밍 패러다임이 도�
 ```java
 // Java 7 - 익명 클래스
 Runnable runnable = new Runnable() {
-		@Override
-		public void run() {
-			System.out.println("Hello");
-		}
-	};
+	@Override
+	public void run() {
+		System.out.println("Hello");
+	}
+};
 
 // Java 8 - Lambda
 Runnable runnable = () -> System.out.println("Hello");
@@ -63,16 +63,11 @@ Spring Security의 설정 방식이 메서드 체이닝에서 Lambda DSL로 전�
 ```java
 // Java 7 - for 루프
 List<String> activeNames = new ArrayList<>();
-for(
-User user :users){
-	if(user.
-
-isActive()){
-	activeNames.
-
-add(user.getName());
+for (User user : users) {
+	if (user.isActive()) {
+		activeNames.add(user.getName());
 	}
-	}
+}
 
 // Java 8 - Stream
 List<String> activeNames = users.stream()
@@ -89,11 +84,10 @@ List<String> activeNames = users.stream()
 Stream<User> findAllActiveUsers();
 
 // 사용
-try(
-Stream<User> stream = userRepository.findAllActiveUsers()){
-List<String> names = stream
-	.map(User::getName)
-	.toList();
+try (Stream<User> stream = userRepository.findAllActiveUsers()) {
+	List<String> names = stream
+		.map(User::getName)
+		.toList();
 }
 ```
 
@@ -104,23 +98,15 @@ List<String> names = stream
 ```java
 // Java 7
 User user = userRepository.findById(1L);
-if(user !=null){
-	return user.
-
-getName();
+if (user != null) {
+	return user.getName();
 }
-	return"Unknown";
+return "Unknown";
 
 // Java 8
-	return userRepository.
-
-findById(1L)
-    .
-
-map(User::getName)
-    .
-
-orElse("Unknown");
+return userRepository.findById(1L)
+	.map(User::getName)
+	.orElse("Unknown");
 ```
 
 **Spring에서의 활용:**
@@ -142,9 +128,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
 // Java 7 - 문제 많은 API
 Date date = new Date();                         // 가변, 스레드 안전 X
 Calendar cal = Calendar.getInstance();
-cal.
-
-set(Calendar.MONTH, 0);                     // 0 = 1월 (혼란)
+cal.set(Calendar.MONTH, 0);                     // 0 = 1월 (혼란)
 
 // Java 8 - 불변, 직관적
 LocalDate date = LocalDate.of(2025, 1, 1);      // 1 = 1월
@@ -235,9 +219,7 @@ var request = HttpRequest.newBuilder()
 	.build();
 
 var response = client.send(request, HttpResponse.BodyHandlers.ofString());
-System.out.
-
-println(response.body());
+System.out.println(response.body());
 ```
 
 **Spring과의 관계:**
@@ -257,15 +239,9 @@ String result = restClient.get()
 
 ```java
 " ".isBlank();          // true (공백만 있으면 true)
-"  hello  ".
-
-strip();    // "hello" (유니코드 공백도 제거, trim()보다 정확)
-"hello\nworld".
-
-lines(); // Stream<String> ["hello", "world"]
-"ha".
-
-repeat(3);         // "hahaha"
+"  hello  ".strip();    // "hello" (유니코드 공백도 제거, trim()보다 정확)
+"hello\nworld".lines(); // Stream<String> ["hello", "world"]
+"ha".repeat(3);         // "hahaha"
 ```
 
 ### 단일 파일 직접 실행
@@ -376,20 +352,15 @@ public record Cash(int amount) implements Payment {
 
 ```java
 // Java 16 이전 - 캐스팅 필요
-if(obj instanceof String){
-String s = (String) obj;     // 캐스팅
-    System.out.
-
-println(s.length());
-	}
+if (obj instanceof String) {
+	String s = (String) obj;     // 캐스팅
+	System.out.println(s.length());
+}
 
 // Java 17 - 캐스팅 자동
-	if(obj instanceof
-String s){   // 선언과 캐스팅 동시에
-	System.out.
-
-println(s.length());
-	}
+if (obj instanceof String s) {   // 선언과 캐스팅 동시에
+	System.out.println(s.length());
+}
 ```
 
 **Spring에서의 활용:**
@@ -464,16 +435,16 @@ List<User> findActiveUsersAfter(@Param("date") LocalDateTime date);
 ```java
 // Java 14 이전
 String result;
-switch(status){
+switch (status) {
 	case ACTIVE:
-result ="활성";
-	break;
+		result = "활성";
+		break;
 	case INACTIVE:
-result ="비활성";
-	break;
-default:
-result ="알 수 없음";
-	}
+		result = "비활성";
+		break;
+	default:
+		result = "알 수 없음";
+}
 
 // Java 17 - Switch Expression
 String result = switch (status) {
@@ -489,7 +460,7 @@ String result = switch (status) {
 
 Spring Boot 3.2의 권장 버전. **Virtual Thread**가 게임 체인저다.
 
-> **Spring Boot 3.2 (2023.11)**: Virtual Thread 공식 지원
+> **Spring Boot 3.2 (2023.11)**: Virtual Thread 공식 지원  
 > **Spring Boot 4.0 (2025.11)**: Java 25 최소, Virtual Thread 기본
 
 ### Virtual Thread (가상 스레드)
@@ -566,25 +537,17 @@ I/O 바운드 워크로드(DB 쿼리, 외부 API 호출이 많은 애플리케�
 
 ```java
 // synchronized 블록은 캐리어 스레드를 고정(pin)시킨다
-synchronized (lock){
+synchronized (lock) {
 	// 여기서 블로킹 I/O 발생 시 → 캐리어 스레드 반환 불가 → 성능 저하
-	jdbcTemplate.
-
-query(...);  // BAD
+	jdbcTemplate.query(...);  // BAD
 }
 
 // ReentrantLock을 사용하면 고정되지 않는다
-	lock.
-
-lock();
-try{
-	jdbcTemplate.
-
-query(...);  // OK - 캐리어 스레드 반환 가능
-}finally{
-	lock.
-
-unlock();
+lock.lock();
+try {
+	jdbcTemplate.query(...);  // OK - 캐리어 스레드 반환 가능
+} finally {
+	lock.unlock();
 }
 ```
 
@@ -603,22 +566,13 @@ record Point(int x, int y) {
 }
 
 // Java 17 - instanceof Pattern Matching
-if(obj instanceof
-Point p){
-	System.out.
-
-println(p.x() +", "+p.
-
-y());
-	}
+if (obj instanceof Point p) {
+	System.out.println(p.x() + ", " + p.y());
+}
 
 // Java 21 - Record Pattern (구조 분해)
-	if(obj instanceof
-
-Point(int x, int y)){
-	System.out.
-
-println(x +", "+y);  // 직접 접근
+if (obj instanceof Point(int x, int y)) {
+	System.out.println(x + ", " + y);  // 직접 접근
 }
 ```
 
@@ -629,20 +583,12 @@ println(x +", "+y);  // 직접 접근
 ```java
 // Java 20 이전 - 불편
 list.get(0);                  // 첫 번째
-list.
-
-get(list.size() -1);    // 마지막
+list.get(list.size() - 1);    // 마지막
 
 // Java 21 - 직관적
-	list.
-
-getFirst();
-list.
-
-getLast();
-list.
-
-reversed();              // 역순 뷰
+list.getFirst();
+list.getLast();
+list.reversed();              // 역순 뷰
 ```
 
 ### Switch Pattern Matching (Java 21 정식)
@@ -682,21 +628,14 @@ Future<List<Order>> ordersFuture = executor.submit(() -> findOrders(id));
 // userFuture 실패해도 ordersFuture는 계속 실행... 자원 낭비
 
 // Java 25 - Structured Concurrency
-try(
-var scope = StructuredTaskScope.open()){
-Subtask<User> user = scope.fork(() -> findUser(id));        // 병렬 실행
-Subtask<List<Order>> orders = scope.fork(() -> findOrders(id));  // 병렬 실행
+try (var scope = StructuredTaskScope.open()) {
+	Subtask<User> user = scope.fork(() -> findUser(id));        // 병렬 실행
+	Subtask<List<Order>> orders = scope.fork(() -> findOrders(id));  // 병렬 실행
 
-    scope.
+	scope.join();  // 모든 태스크 완료 대기 (하나 실패 시 나머지 자동 취소)
 
-join();  // 모든 태스크 완료 대기 (하나 실패 시 나머지 자동 취소)
-
-    return new
-
-UserProfile(user.get(),orders.
-
-get());
-	}
+	return new UserProfile(user.get(), orders.get());
+}
 ```
 
 **Spring에서의 활용:**
@@ -801,15 +740,15 @@ JNI를 대체하는 네이티브 코드 호출 API. C/C++ 라이브러리를 안
 
 ```java
 // C의 strlen 함수 호출
-try(Arena arena = Arena.ofConfined()){
-SymbolLookup stdlib = Linker.nativeLinker().defaultLookup();
-MethodHandle strlen = Linker.nativeLinker().downcallHandle(
-	stdlib.find("strlen").orElseThrow(),
-	FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.ADDRESS)
-);
+try (Arena arena = Arena.ofConfined()) {
+	SymbolLookup stdlib = Linker.nativeLinker().defaultLookup();
+	MethodHandle strlen = Linker.nativeLinker().downcallHandle(
+		stdlib.find("strlen").orElseThrow(),
+		FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.ADDRESS)
+	);
 
-MemorySegment str = arena.allocateFrom("Hello");
-long len = (long) strlen.invoke(str);  // 5
+	MemorySegment str = arena.allocateFrom("Hello");
+	long len = (long) strlen.invoke(str);  // 5
 }
 ```
 
@@ -829,9 +768,9 @@ long len = (long) strlen.invoke(str);  // 5
 
 ```java
 // Java 17 필수로 올리면서 함께 변경된 것들
-javax.servlet .*   →jakarta.servlet .*     // Jakarta EE 9
-javax.persistence .* →jakarta.persistence .*
-javax.validation .*  →jakarta.validation .*
+javax.servlet.*     → jakarta.servlet.*     // Jakarta EE 9
+javax.persistence.* → jakarta.persistence.*
+javax.validation.*  → jakarta.validation.*
 ```
 
 이 변경 때문에 Spring Boot 2.x → 3.0 마이그레이션이 가장 힘들었다.
@@ -840,7 +779,7 @@ javax.validation .*  →jakarta.validation .*
 
 ```java
 // Jackson 2.x → Jackson 3.x
-com.fasterxml.jackson.databind.ObjectMapper →tools.jackson.databind.ObjectMapper
+com.fasterxml.jackson.databind.ObjectMapper → tools.jackson.databind.ObjectMapper
 
 // Virtual Thread 기본 활성화
 // Kotlin 2.2 베이스라인 (Kotlin 필수는 아님)
@@ -1142,12 +1081,9 @@ fun describe(payment: Payment): String = when (payment) {
 
 ```java
 // Java 17 - Pattern Matching
-if(obj instanceof
-String s){
-	System.out.
-
-println(s.length());
-	}
+if (obj instanceof String s) {
+	System.out.println(s.length());
+}
 ```
 
 ```kotlin

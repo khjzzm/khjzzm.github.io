@@ -24,7 +24,7 @@ EXPLAIN ANALYZE SELECT * FROM your_table WHERE some_column = 'some_value';
 ```
 - `EXPLAIN ANALYZE`는 **쿼리를 실제 실행한 후 성능 데이터를 출력**합니다.
 - 예상과 실제 실행 시간 차이, 반복 횟수 등을 확인할 수 있습니다.
-- 
+
 ---
 
 ## 2. 실행 계획 주요 컬럼 설명

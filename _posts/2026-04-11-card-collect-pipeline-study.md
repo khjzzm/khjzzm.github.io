@@ -287,7 +287,7 @@ Git commit, VM snapshot, 등기부등본, 사진 스냅샷 — 모두 "순간을
 
 ```sql
 INSERT INTO approval_histories_updated (...)
-SELECT..., CURRENT_TIMESTAMP AS update_dt
+SELECT ..., CURRENT_TIMESTAMP AS update_dt
 FROM approval_histories
 WHERE approval_history_seq IN (...);
 ```
@@ -320,7 +320,7 @@ WHERE approval_history_seq IN (...);
 
 ```sql
 INSERT INTO approval_histories_removed (...)
-SELECT..., CURRENT_TIMESTAMP AS remove_dt
+SELECT ..., CURRENT_TIMESTAMP AS remove_dt
 FROM approval_histories
 WHERE approval_history_seq IN (...);
 ```
@@ -559,21 +559,11 @@ public ItemProcessor<CollectQueue, CollectResult> collectStepProcessor() {
 
 ```java
 return stepBuilderFactory.get("수집된 승인내역 통합")
-    .
-
-<IntegrateQueue, IntegrateQueue> chunk(1)   // 입력=출력 타입 동일
-    .
-
-reader(integrateStepReader)
-    .
-
-writer(integrateStepWriter)                 // processor 호출 없음!
-    .
-
-taskExecutor(integrateJobExecutor)
-    .
-
-build();
+    .<IntegrateQueue, IntegrateQueue>chunk(1)    // 입력=출력 타입 동일
+    .reader(integrateStepReader)
+    .writer(integrateStepWriter)                 // processor 호출 없음!
+    .taskExecutor(integrateJobExecutor)
+    .build();
 ```
 
 - Reader 가 `IntegrateQueue` 를 반환하고, Writer 체인이 그 `IntegrateQueue` 를 바로 받아서 처리
@@ -618,17 +608,13 @@ build();
 
 ```java
 // Processor: 환율 변환 (메모리 계산)
-return item ->{
-        item.
-
-setAmount(item.getAmount() *exchangeRate);
-        return item;
+return item -> {
+    item.setAmount(item.getAmount() * exchangeRate);
+    return item;
 };
 
 // Writer: DB INSERT (side effect)
-        .
-
-statementId("saveItem")
+.statementId("saveItem")
 ```
 
 역할을 분리하면 Processor 는 단위 테스트하기 쉽고, Writer 는 교체하기 쉬움.
@@ -637,11 +623,9 @@ statementId("saveItem")
 
 ```java
 // ❌ 안티 패턴
-return item ->{
-var extraData = someMapper.findById(item.getRelatedId());  // DB 호출
-    item.
-
-setExtra(extraData);
+return item -> {
+    var extraData = someMapper.findById(item.getRelatedId());  // DB 호출
+    item.setExtra(extraData);
     return item;
 };
 ```
@@ -660,13 +644,11 @@ setExtra(extraData);
 
 ```java
 CompositeItemWriter<CollectResult> composite = new CompositeItemWriter<>();
-composite.
-
-setDelegates(List.of(
-                     writer1,  // 큐 락
-             writer2,  // 외부 API 호출
-             writer3,  // temp insert
-             // ...
+composite.setDelegates(List.of(
+        writer1,  // 큐 락
+        writer2,  // 외부 API 호출
+        writer3,  // temp insert
+        // ...
 ));
 ```
 
@@ -735,8 +717,8 @@ public Card modifyCard(Session session, int cardSeq, CardModifyDto dto) {
 - **`needCollect=false` 일 때** `collect()` 호출 안 함 — `alias`/`usage`/`memo` 같은 표시용 필드만 바뀐 경우
 
 > **대표 시나리오**: 카드사 홈페이지 비밀번호가 만료돼서 수집이 계속 실패하던 카드 (`latest_is_permanent_err=TRUE`) 를 사용자가 새 비번으로 수정. 수정 순간
-`needCollect=true` → `collect()` → 즉시 수집 큐 진입 → 다음 CollectJob 주기에 새 비번으로 재시도 → 성공 시 `collect_status` 가 `SUCCESS` 로 복귀. *
-*즉 카드가 "다시 살아남"**.
+`needCollect=true` → `collect()` → 즉시 수집 큐 진입 → 다음 CollectJob 주기에 새 비번으로 재시도 → 성공 시 `collect_status` 가 `SUCCESS` 로 복귀.
+**즉 카드가 "다시 살아남"**.
 
 **정지 (Stop)**
 
@@ -845,14 +827,10 @@ FROM cards A
                    ON A.card_seq = B.card_seq
                        AND B.collect_status = 'STOP'
                        AND B.do_dt::DATE = CURRENT_DATE
-WHERE (A.collect_status IN ('STANDBY'
-    , 'SUCCESS'))
-   OR (A.collect_status = 'FAILURE'
-  AND A.latest_is_permanent_err = FALSE)
-   OR (A.collect_status = 'STOP'
-  AND B.collect_log_seq IS NOT NULL)
-ORDER BY CASE A.collect_status WHEN 'STANDBY' THEN 2 WHEN 'FAILURE' THEN 1 ELSE 0
-END DESC,
+WHERE (A.collect_status IN ('STANDBY', 'SUCCESS'))
+   OR (A.collect_status = 'FAILURE' AND A.latest_is_permanent_err = FALSE)
+   OR (A.collect_status = 'STOP' AND B.collect_log_seq IS NOT NULL)
+ORDER BY CASE A.collect_status WHEN 'STANDBY' THEN 2 WHEN 'FAILURE' THEN 1 ELSE 0 END DESC,
          A.card_seq
 ```
 
@@ -980,8 +958,7 @@ ORDER BY CASE A.collect_status
            WHEN 'STANDBY' THEN 2
            WHEN 'FAILURE' THEN 1
            ELSE 0
-END
-DESC,
+         END DESC,
          A.card_seq
 ```
 
@@ -1070,19 +1047,11 @@ Processor 는 각 `AvailableCard` 를 `CollectQueueForEnqueue` 로 변환한다.
 
 ```java
 return availableCard ->
-        CollectQueueForEnqueue.
-
-of(
-        availableCard,
-        LocalDate.now().
-
-minusDays(cardProperties.getCollectDaysAgo()),  // startDate
-        LocalDate.
-
-now(),                                                 // endDate
-        downtimeChecker.
-
-getCollectableDT(availableCard.getCardCompanyCode())  // collectDT
+        CollectQueueForEnqueue.of(
+                availableCard,
+                LocalDate.now().minusDays(cardProperties.getCollectDaysAgo()),  // startDate
+                LocalDate.now(),                                                 // endDate
+                downtimeChecker.getCollectableDT(availableCard.getCardCompanyCode())  // collectDT
         );
 ```
 
@@ -1252,28 +1221,22 @@ DowntimeVo downtimeVo = downtimeChecker.getDowntimeVo("COMPANY_B");
 
 ```java
 // [3] 외부 API 호출 루프 (이번엔 1번만)
-for(partition :[[2026-04-10,2026-04-13]]){
-result =externalApiService.
+for (partition : [[2026-04-10, 2026-04-13]]) {
+    result = externalApiService.getApprovalHistories(
+            COMPANY_B, PERSONAL, webId, webPwd, cardNum,
+            2026-04-10, 2026-04-13
+    );
+    // HTTP 호출 → 외부 벤더로 POST → 응답 3건 수신
+    //   [A001/APPROVAL/15000/2026-04-11 12:30,
+    //    A002/APPROVAL/8500 /2026-04-11 18:45,
+    //    A003/APPROVAL/22000/2026-04-12 10:15]
 
-getApprovalHistories(
-        COMPANY_B, PERSONAL, webId, webPwd, cardNum,
-        2026-04-10,2026-04-13
-);
-// HTTP 호출 → 외부 벤더로 POST → 응답 3건 수신
-//   [A001/APPROVAL/15000/2026-04-11 12:30,
-//    A002/APPROVAL/8500 /2026-04-11 18:45,
-//    A003/APPROVAL/22000/2026-04-12 10:15]
-
-// 빈 결과 에러가 아닌 진짜 실패? → 아님, 성공
-    approvalHistories.
-
-addAll(result.getApprovalHistories());
-        }
+    // 빈 결과 에러가 아닌 진짜 실패? → 아님, 성공
+    approvalHistories.addAll(result.getApprovalHistories());
+}
 
 // [4] 성공 마킹
-        collectResult.
-
-success(periodPartitions.size=1, scrapingStartDT, now, 3건);
+collectResult.success(periodPartitions.size=1, scrapingStartDT, now, 3건);
 // CollectResult { status: SUCCESS, collectLog: {...}, approvalHistories: [3건] }
 ```
 
@@ -1563,14 +1526,10 @@ List<ApprovalHistory> olds = getApprovalHistories(cardSeq, startDT, endDT);
 // ⭐ 핵심 방어
 // 수집된 내역은 없고 기존 내역이 있으면, 외부 API 장애로 0건 수집된 경우로 간주
 // 처리 없이 완료시킨다.
-if(temps.
-
-isEmpty() &&!olds.
-
-isEmpty()){
-        // 빈 리스트로 세팅하고 return → 5~7번이 아무것도 안 함
-        return;
-        }
+if (temps.isEmpty() && !olds.isEmpty()) {
+    // 빈 리스트로 세팅하고 return → 5~7번이 아무것도 안 함
+    return;
+}
 ```
 
 **왜 중요한가**: 이 가드가 없으면 외부 API 가 일시 장애로 빈 응답을 한 번만 줘도 해당 기간 본 테이블 데이터가 전부 `REMOVED` 로 판정되어 `_removed` 로 날아갈 수 있다. **"데이터
@@ -1658,9 +1617,7 @@ if (matched == null) {
 **(1) olds 에서 matched 제거 — Phase 2 의 복선**
 
 ```java
-integrateQueue.getOlds().
-
-remove(matched);
+integrateQueue.getOlds().remove(matched);
 ```
 
 매칭된 항목을 즉시 olds 리스트에서 빼낸다. 이유는 **Phase 2 에서 "olds 에 남아있는 것 = 삭제된 것"** 으로 판정하기 때문. Phase 1 이 끝나는 시점에
@@ -1692,16 +1649,12 @@ WHERE approval_history_seq = #{seq}; -- ← 여기서 사용됨
 5가지 분기를 보기 전에 **이 코드의 가장 혼란스러운 부분** 을 먼저 짚고 가자. 아래 로직을 처음 보면 모순처럼 느껴진다.
 
 ```java
-if(temp.equalsAll(matched)){                              // 전체 필드가 같은데
-        if(matched.
-
-getStoreCompanyType() ==null||...){     // 어? 휴폐업이 NULL?
-        temp.
-
-setCompareResult(STORE_TAX_TYPE_IS_NULL);
+if (temp.equalsAll(matched)) {                            // 전체 필드가 같은데
+    if (matched.getStoreCompanyType() == null || ...) {   // 어? 휴폐업이 NULL?
+        temp.setCompareResult(STORE_TAX_TYPE_IS_NULL);
     }
-            ...
-            }
+    ...
+}
 ```
 
 `equalsAll == true` 라면 "완전히 똑같은 데이터" 여야 하는데, 그 다음 줄에서 `storeCompanyType == null` 체크를 하고 있다. **동일하면 NULL 일 수가 없어야 하는 것
@@ -1793,9 +1746,7 @@ setCompareResult(STORE_TAX_TYPE_IS_NULL);
 
 ```java
 temp.setStoreCompanyType(matched.getStoreCompanyType());
-        temp.
-
-setStoreCompanyTaxType(matched.getStoreCompanyTaxType());
+temp.setStoreCompanyTaxType(matched.getStoreCompanyTaxType());
 ```
 
 왜냐면 temp 는 외부 API 에서 방금 받은 데이터라 휴폐업 필드가 NULL. 이걸 그대로 UPDATE 하면 본 테이블의 기존 휴폐업 정보가 **NULL 로 덮어써져 사라진다**. 휴폐업 조회는 외부 API
@@ -1945,17 +1896,9 @@ Phase 1 이 Compare 의 주인공이었다면, Phase 2 는 **짧고 단순한 �
 Phase 2 는 이 잔여물을 **`REMOVED` 로 분류** 한다.
 
 ```java
-for(ApprovalHistory removed :integrateQueue.
-
-getOlds()){
-        removed.
-
-setCompareResult(ApprovalHistory.CompareResult.REMOVED);
-    integrateQueue.
-
-getTemps().
-
-add(removed);
+for (ApprovalHistory removed : integrateQueue.getOlds()) {
+    removed.setCompareResult(ApprovalHistory.CompareResult.REMOVED);
+    integrateQueue.getTemps().add(removed);
 }
 ```
 
@@ -1964,8 +1907,8 @@ add(removed);
 Phase 2 의 코드는 짧지만 두 가지 동작을 동시에 한다.
 
 1. **REMOVED 플래그 마킹** — `compareResult = REMOVED` 설정. 이건 "Writer 5 가 나중에 DELETE 해줘" 라는 **예약** 표시일 뿐, 이 시점에는 DB 작업 없음.
-2. **temps 리스트에 추가** — `integrateQueue.getTemps().add(removed)` 로 원래 temps 리스트에 합친다. `olds` 에서 빼서 다른 곳으로 옮기는 게 아니라, *
-   *복사하듯 temps 에 붙이는** 개념.
+2. **temps 리스트에 추가** — `integrateQueue.getTemps().add(removed)` 로 원래 temps 리스트에 합친다. `olds` 에서 빼서 다른 곳으로 옮기는 게 아니라,
+   **복사하듯 temps 에 붙이는** 개념.
 
 원본 `olds` 리스트는 Phase 2 가 끝나도 그대로 있다 (이후에 참조하지 않지만 메모리에는 남음).
 
@@ -1983,12 +1926,8 @@ Phase 2 의 코드는 짧지만 두 가지 동작을 동시에 한다.
 
 ```java
 integrateQueue.getRemovedApprovalHistories()   // temps 에서 REMOVED 만 필터
-integrateQueue.
-
-getUpdatedApprovalHistories()   // temps 에서 UPDATED 만 필터
-integrateQueue.
-
-getNewApprovalHistories()       // temps 에서 NEW 만 필터
+integrateQueue.getUpdatedApprovalHistories()   // temps 에서 UPDATED 만 필터
+integrateQueue.getNewApprovalHistories()       // temps 에서 NEW 만 필터
 ```
 
 각 Writer 는 자기가 관심 있는 `compareResult` 를 필터해서 꺼내면 끝. Phase 2 가 REMOVED 건을 `temps` 로 합쳐주는 건 **이 getter 구조가 동작하기 위한 전제 조건**
@@ -2075,27 +2014,21 @@ Phase 2 에서 기존 "승인" 건은 olds 에 남음 → `REMOVED` 로 분류.
 Phase 3 는 이걸 고친다. **NEW 목록과 REMOVED 목록을 cross-match 해서 "같은 거래의 유형 전환" 을 찾아내고 단일 UPDATE 로 병합**:
 
 ```java
-for(newly :news){
-        for(deleting :deleted){
-        switch(newly.
-
-getApprovalType()){
-        case APPROVAL:      // 승인(신규) ↔ 취소/거절/부분취소(기존)
-        case CANCEL:        // 취소(신규) ↔ 승인/거절/부분취소(기존)
-        case PARTIAL_CANCEL:// 부분취소(신규) ↔ 승인/부분취소/취소/거절(기존)
-        case REJECT:        // 거절(신규) ↔ 승인/취소/부분취소(기존)
+for (newly : news) {
+    for (deleting : deleted) {
+        switch (newly.getApprovalType()) {
+            case APPROVAL:      // 승인(신규) ↔ 취소/거절/부분취소(기존)
+            case CANCEL:        // 취소(신규) ↔ 승인/거절/부분취소(기존)
+            case PARTIAL_CANCEL:// 부분취소(신규) ↔ 승인/부분취소/취소/거절(기존)
+            case REJECT:        // 거절(신규) ↔ 승인/취소/부분취소(기존)
         }
-        }
-        if(matched){
-        // ⭐ 기존 approval_history_seq 유지한 채 UPDATE 로 전환
-        newly.
-
-setApprovalHistorySeq(matched.getApprovalHistorySeq());
-        newly.
-
-setCompareResult(UPDATED);
     }
-            }
+    if (matched) {
+        // ⭐ 기존 approval_history_seq 유지한 채 UPDATE 로 전환
+        newly.setApprovalHistorySeq(matched.getApprovalHistorySeq());
+        newly.setCompareResult(UPDATED);
+    }
+}
 ```
 
 **효과**:
@@ -2119,13 +2052,9 @@ setCompareResult(UPDATED);
 #### 5번 — DELETE 처리 (REMOVED)
 
 ```java
-for(partition :Lists.
-
-partition(removed, 50)){
-
-registerApprovalHistoriesRemoved(partition);  // _removed INSERT
-
-deleteApprovalHistories(partition);           // 본 테이블 DELETE
+for (partition : Lists.partition(removed, 50)) {
+    registerApprovalHistoriesRemoved(partition);  // _removed INSERT
+    deleteApprovalHistories(partition);           // 본 테이블 DELETE
 }
 ```
 
@@ -2133,7 +2062,7 @@ deleteApprovalHistories(partition);           // 본 테이블 DELETE
 
 ```sql
 INSERT INTO approval_histories_removed (...)
-SELECT..., CURRENT_TIMESTAMP
+SELECT ..., CURRENT_TIMESTAMP
 FROM approval_histories
 WHERE approval_history_seq IN (...)
 ```
@@ -2143,16 +2072,12 @@ WHERE approval_history_seq IN (...)
 #### 6번 — UPDATE 처리 (UPDATED)
 
 ```java
-for(partition :Lists.
-
-partition(updated, 50)){
-
-registerApprovalHistoriesUpdated(partition);  // _updated INSERT (변경 전)
-    for(ah :partition){
-
-updateApprovalHistory(ah);                 // 본 테이블 UPDATE (변경 후)
+for (partition : Lists.partition(updated, 50)) {
+    registerApprovalHistoriesUpdated(partition);  // _updated INSERT (변경 전)
+    for (ah : partition) {
+        updateApprovalHistory(ah);                // 본 테이블 UPDATE (변경 후)
     }
-            }
+}
 ```
 
 **순서가 중요**: `_updated` INSERT 가 먼저. 반대로 하면 변경 전 값을 잃어버린다. `_updated` 도 `INSERT ... SELECT FROM approval_histories` 로 현재
@@ -2162,18 +2087,10 @@ updateApprovalHistory(ah);                 // 본 테이블 UPDATE (변경 후)
 
 ```java
 List<Long> seqs = mapper.getApprovalHistorySeqs(count);  // 시퀀스 한 번에 뭉치로
-for(
-int i = 0;
-i<count;i++){
-        approvalHistories.
-
-get(i).
-
-setApprovalHistorySeq(seqs.get(i));
-        }
-        mapper.
-
-registerApprovalHistories(approvalHistories);
+for (int i = 0; i < count; i++) {
+    approvalHistories.get(i).setApprovalHistorySeq(seqs.get(i));
+}
+mapper.registerApprovalHistories(approvalHistories);
 ```
 
 시퀀스를 한 번에 받는 쿼리:
@@ -2246,29 +2163,19 @@ WHERE integrate_queue_seq = 2001
 ##### Step 2 — Writer 2: temp + 본 테이블 읽기 + 0건 방어
 
 ```java
-collectStartDT =integrateJobService.
-
-getCollectStartDT(3003);
+collectStartDT = integrateJobService.getCollectStartDT(3003);
 // → '2026-04-13 10:00:05' (CollectJob 시작 시각, collect_logs 에서 조회)
 
-temps =
-
-getApprovalHistoryTemps(3003);
+temps = getApprovalHistoryTemps(3003);
 // → [5001/A001, 5002/A002, 5003/A003]  (3건)
 
-olds  =
-
-getApprovalHistories(102,2026-04-10 00:00,2026-04-13 23:59);
+olds  = getApprovalHistories(102, 2026-04-10 00:00, 2026-04-13 23:59);
 // → []  (최초 수집이라 0건)
 
 // 0건 방어 체크: temps.isEmpty() && !olds.isEmpty() ? → (false && true) = false
 // 방어 로직 발동 안 함, 정상 진행
-integrateQueue.
-
-setTemps(temps);
-integrateQueue.
-
-setOlds(olds);
+integrateQueue.setTemps(temps);
+integrateQueue.setOlds(olds);
 ```
 
 ###### 잠깐 — `temps` 와 `olds` 가 각각 뭐지?
@@ -2367,12 +2274,10 @@ approval_histories  ──── IntegrateJob 이 읽음 ─┼── Compare �
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // Phase 1: temp 순회하며 olds 매칭
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-for(temp :[A001,A002,A003]){
-        for(old :[]){ /* olds 가 비어있음 */ }
-        // 매칭 없음 → 모두 NEW
-        temp.
-
-setCompareResult(NEW);
+for (temp : [A001, A002, A003]) {
+    for (old : []) { /* olds 가 비어있음 */ }
+    // 매칭 없음 → 모두 NEW
+    temp.setCompareResult(NEW);
 }
 
 // Phase 1 종료 상태:
@@ -2382,21 +2287,19 @@ setCompareResult(NEW);
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // Phase 2: olds 에 남은 건 REMOVED 처리
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-        for(removed :[]){ /* 없음 */ }
+for (removed : []) { /* 없음 */ }
 // 아무 변화 없음
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // Phase 3: NEW + REMOVED cross-match (유형 전환 감지)
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-news    =[A001,A002,A003](
-NEW 필터)
-deleted =[](
-REMOVED 필터 —없음)
+news    = [A001, A002, A003]  (NEW 필터)
+deleted = []                  (REMOVED 필터 — 없음)
 
-        for(newly :news){
-        for(deleting :[]){ /* 없음 */ }
-        // cross-match 없음 → 분류 그대로 유지
-        }
+for (newly : news) {
+    for (deleting : []) { /* 없음 */ }
+    // cross-match 없음 → 분류 그대로 유지
+}
 
 // 최종 분류
 //   A001 → NEW
@@ -2412,28 +2315,16 @@ REMOVED 필터 —없음)
 ```java
 // NEW / UPDATED_STORE_BIZ_ID / STORE_TAX_TYPE_IS_NULL 이면서
 // storeBizId 가 10자리 숫자인 것만 필터
-targets =temps.
+targets = temps.filter(NEW && validBizId);  // 3건
 
-filter(NEW &&validBizId);  // 3건
-
-bizIds =['1234567890','2345678901','3456789012'];  // 예시
-closedInfoMap =apiService.
-
-getClosedInfo(bizIds);
+bizIds = ['1234567890', '2345678901', '3456789012'];  // 예시
+closedInfoMap = apiService.getClosedInfo(bizIds);
 // → 외부 휴폐업 조회 API 호출
 
-for(ah :targets){
-        ah.
-
-setStoreCompanyType(closedInfoMap.get(ah.storeBizId).
-
-getCompanyType());
-        ah.
-
-setStoreCompanyTaxType(closedInfoMap.get(ah.storeBizId).
-
-getCompanyTaxType());
-        }
+for (ah : targets) {
+    ah.setStoreCompanyType(closedInfoMap.get(ah.storeBizId).getCompanyType());
+    ah.setStoreCompanyTaxType(closedInfoMap.get(ah.storeBizId).getCompanyTaxType());
+}
 ```
 
 > 💡 이 writer 는 별개의 사내 API (휴폐업/과세유형 조회) 를 호출한다. 외부 스크래핑 벤더와는 다른 시스템.
@@ -2454,19 +2345,11 @@ getCompanyTaxType());
 
 ```java
 // 시퀀스 3개 한 번에 가져오기
-seqs =mapper.
-
-getApprovalHistorySeqs(3);  // [7001, 7002, 7003]
-for(i :0..2){
-        approvalHistories.
-
-get(i).
-
-setApprovalHistorySeq(seqs.get(i));
-        }
-        mapper.
-
-registerApprovalHistories(approvalHistories);
+seqs = mapper.getApprovalHistorySeqs(3);  // [7001, 7002, 7003]
+for (i : 0..2) {
+    approvalHistories.get(i).setApprovalHistorySeq(seqs.get(i));
+}
+mapper.registerApprovalHistories(approvalHistories);
 ```
 
 ```sql
@@ -2526,7 +2409,8 @@ SET collect_end_dt   = cards.latest_collect_end_dt,
     collect_duration = cards.latest_collect_duration,
     register_count   = 3,
     update_count     = 0,
-    delete_count     = 0 FROM cards
+    delete_count     = 0
+FROM cards
 WHERE cards.card_seq = collect_logs.card_seq
   AND collect_logs.collect_log_seq = 10001;
 ```
@@ -2699,10 +2583,9 @@ POST /api/cards
 
 `registerCard()` 가 한 트랜잭션 안에서 아래를 수행한다.
 
-```sql
+```text
 -- INSERT (cards)
-cards
-:          + (card_seq=101, company=COMPANY_A, type=PERSONAL, collect_status=STANDBY, ...)
+cards:          + (card_seq=101, company=COMPANY_A, type=PERSONAL, collect_status=STANDBY, ...)
 
 -- INSERT (card_logs)
 card_logs:      + (card_log_seq=501, card_seq=101, do_dt=2026-04-12 09:00, ...)
@@ -2733,62 +2616,39 @@ EnqueueJob 이 관여하는 건 **Day 2 이후 주기적 재수집** 때부터�
 
 #### ③ CollectJob — 외부 API 호출, 3건 수신
 
-```sql
+```text
 -- 1) 큐 락
-collect_queues
-:
-UPDATE in_progress= true
-WHERE collect_queue_seq=1001
+collect_queues:
+  UPDATE in_progress=true
+  WHERE collect_queue_seq=1001
 
 -- 2) 외부 API 응답 임시 적재
-    approval_histories_temp:
-    + (temp_seq=5001
-    , collect_queue_seq=1001
-    , card_seq=101
-    , approval_num=A001
-    , approval_dt=2026-04-10 12:30
-    , amount=15000
-    , approval_type=APPROVAL)
-    + (temp_seq=5002
-    , collect_queue_seq=1001
-    , card_seq=101
-    , approval_num=A002
-    , approval_dt=2026-04-10 18:45
-    , amount=8500
-    , approval_type=APPROVAL)
-    + (temp_seq=5003
-    , collect_queue_seq=1001
-    , card_seq=101
-    , approval_num=A003
-    , approval_dt=2026-04-11 10:15
-    , amount=22000
-    , approval_type=APPROVAL)
+approval_histories_temp:
+  + (temp_seq=5001, collect_queue_seq=1001, card_seq=101,
+     approval_num=A001, approval_dt=2026-04-10 12:30, amount=15000, approval_type=APPROVAL)
+  + (temp_seq=5002, collect_queue_seq=1001, card_seq=101,
+     approval_num=A002, approval_dt=2026-04-10 18:45, amount=8500, approval_type=APPROVAL)
+  + (temp_seq=5003, collect_queue_seq=1001, card_seq=101,
+     approval_num=A003, approval_dt=2026-04-11 10:15, amount=22000, approval_type=APPROVAL)
 
 -- 3) 통합 신호
-    integrate_queues:
-    + (integrate_queue_seq=2001
-    , collect_queue_seq=1001
-    , card_seq=101
-    , in_progress= false)
+integrate_queues:
+  + (integrate_queue_seq=2001, collect_queue_seq=1001, card_seq=101, in_progress=false)
 
 -- 4) 카드 최신 상태 갱신
-    cards:
-UPDATE latest_collect_end_dt=2026-04-12 09:10, latest_collect_count=3,
-    collect_status=SUCCESS, latest_err_code= NULL
-WHERE card_seq=101
+cards:
+  UPDATE latest_collect_end_dt=2026-04-12 09:10, latest_collect_count=3,
+         collect_status=SUCCESS, latest_err_code=NULL
+  WHERE card_seq=101
 
 -- 5) 실행 이력 기록
-    collect_logs:
-    + (collect_log_seq=9001
-    , card_seq=101
-    , collect_queue_seq=1001
-    , collect_status=SUCCESS
-    , collect_count=3)
+collect_logs:
+  + (collect_log_seq=9001, card_seq=101, collect_queue_seq=1001,
+     collect_status=SUCCESS, collect_count=3)
 
 -- 6) 완료된 큐 제거
-    collect_queues:
-DELETE
-WHERE collect_queue_seq = 1001
+collect_queues:
+  DELETE WHERE collect_queue_seq=1001
 ```
 
 | 테이블                       | 액션              | 건수               |
@@ -2801,20 +2661,15 @@ WHERE collect_queue_seq = 1001
 
 #### ④ IntegrateJob — temp 를 본 테이블로 통합
 
-```sql
+```text
 -- 1) 큐 락 (Writer 1)
-integrate_queues
-:
-UPDATE in_progress= true
-WHERE integrate_queue_seq=2001
+integrate_queues:
+  UPDATE in_progress=true
+  WHERE integrate_queue_seq=2001
 
 -- 2) 비교 대상 읽기 (Writer 2) + 0건 방어 체크
-    approval_histories_temp:
-SELECT
-WHERE collect_queue_seq=1001 → 3건
-approval_histories:
-SELECT
-WHERE card_seq=101 → 0건 (최초라 비어있음)
+approval_histories_temp: SELECT WHERE collect_queue_seq=1001 → 3건
+approval_histories:      SELECT WHERE card_seq=101 → 0건 (최초라 비어있음)
 
 -- 3) Compare (Writer 3) — Phase 1/2/3 전부 no-op 수준
 --    olds 가 비어있어서 temps 전체가 NEW 로 분류
@@ -2832,11 +2687,8 @@ approval_histories:
      approval_num=A003, amount=22000, approval_type=APPROVAL)
 
 -- 6) 큐 및 temp 정리 (Writer 8, 9)
-integrate_queues:
-DELETE
-WHERE integrate_queue_seq = 2001 approval_histories_temp:
-DELETE
-WHERE collect_queue_seq = 1001
+integrate_queues:        DELETE WHERE integrate_queue_seq=2001
+approval_histories_temp: DELETE WHERE collect_queue_seq=1001
 
 -- 7) cards.latest_* 건수 보정 (Writer 10) ⭐ 기존 누락분
 --    CollectJob 시점에는 "수집된 총 건수" 만 알 수 있고,
@@ -2906,11 +2758,10 @@ WHERE collect_log_seq = 9001; -- CollectJob 이 생성한 이번 수집 로그
 카드 101번은 Day 1 에 수집을 마치고 `collect_status = SUCCESS` 상태. 다음 EnqueueJob 주기가 도래하면 SELECT 조건 (`SUCCESS` 포함) 에 걸려서 재수집 대상이
 된다.
 
-```sql
+```text
 -- READ
-cards
-:
-SELECT...WHERE collect_status IN ('STANDBY', 'SUCCESS')... → card_seq=101 발견
+cards:
+  SELECT ... WHERE collect_status IN ('STANDBY', 'SUCCESS') ... → card_seq=101 발견
 
 -- INSERT
 collect_queues:
@@ -2919,15 +2770,13 @@ collect_queues:
      in_progress=false, try_count=0)
 ```
 
-> Day 1 등록 시에는 `card-api` 가 직접 큐에 넣었지만, Day 2 부터는 EnqueueJob 이 자동으로 큐에 넣는다. **같은 테이블 (`collect_queues`) 에 두 생산자가 쓰는 구조
-**.
+> Day 1 등록 시에는 `card-api` 가 직접 큐에 넣었지만, Day 2 부터는 EnqueueJob 이 자동으로 큐에 넣는다. **같은 테이블 (`collect_queues`) 에 두 생산자가 쓰는 구조**.
 
 #### ③ CollectJob (동일 플로우, 외부 API 응답만 다름)
 
-```sql
+```text
 -- CollectJob 종료 시점 temp 상태
-approval_histories_temp
-:
+approval_histories_temp:
   + (temp_seq=5101, approval_num=A001, amount=15000, approval_type=CANCEL)   -- 변경본
   + (temp_seq=5102, approval_num=A003, amount=22000, approval_type=APPROVAL) -- 그대로
   + (temp_seq=5103, approval_num=A004, amount=4500,  approval_type=APPROVAL) -- 신규
@@ -3109,8 +2958,8 @@ UPDATE collect_logs
 1. **본 테이블은 "현재 상태" 만 유지** — A001 은 CANCEL 로 덮어씌워지고 원래 모습은 사라진다.
 2. **`_updated` / `_removed` 는 "이전 모습" 을 보관** — "A001 이 원래 승인이었다" 는 사실이 `_updated` 에 살아 있어서 나중에 감사/추적 가능.
 3. **변화 없는 건 (A003) 은 아예 건드리지 않음** — Phase 1 에서 `DO_NOTHING` 으로 분류. 불필요한 UPDATE 없음.
-4. **A001 은 DELETE+INSERT 가 아니라 UPDATE** — 승인유형이 바뀌었지만 Phase 3 cross-match 덕분에 **기존 `approval_history_seq=7001` 이 그대로 유지
-   ** 되고 UPDATE 로 처리됨. 만약 cross-match 가 없었다면 7001 은 삭제되고 새 seq 로 INSERT 되어 이력이 끊겼을 것.
+4. **A001 은 DELETE+INSERT 가 아니라 UPDATE** — 승인유형이 바뀌었지만 Phase 3 cross-match 덕분에 **기존 `approval_history_seq=7001` 이 그대로 유지**
+   되고 UPDATE 로 처리됨. 만약 cross-match 가 없었다면 7001 은 삭제되고 새 seq 로 INSERT 되어 이력이 끊겼을 것.
 5. **temp 는 통합이 끝나면 즉시 DELETE** — 원장이 아니라 버퍼. 계속 쌓이지 않는다.
 6. **신규 건 (A004) 은 `_updated`/`_removed` 에 아무것도 안 남음** — 신규 INSERT 는 감사 대상이 아니라서.
 7. **"사라진 건" 판정은 Phase 2 의 잔여 `olds`** — Phase 1 에서 매칭된 건은 `olds` 에서 제거되므로, 끝까지 남아있는 것만 REMOVED 로 분류된다.
@@ -3119,8 +2968,8 @@ UPDATE collect_logs
 9. **`cards.latest_*` 건수는 두 Job 이 시차를 두고 채운다** — CollectJob Writer 6 이 `latest_collect_count` 등 "총 건수" 를 세팅하고,
    IntegrateJob Writer 10 이 끝난 뒤 `latest_register_count / update_count / delete_count` 를 뒤늦게 보정한다. 분산된 정보를 이어 붙이는 패턴.
 10. **큐 테이블들은 작업 종료 후 모두 비어 있다** — `collect_queues`, `approval_histories_temp`, `integrate_queues` 세 큐 테이블은 모두 "작업 대기/진행
-    중" 신호판 역할이라 완료되면 삭제. 다음 주기가 올 때까지 조용한 상태. 반면 `approval_histories` / `_updated` / `_removed` / `cards.latest_*` 는 *
-    *영구 결과 저장소** 로 남는다.
+    중" 신호판 역할이라 완료되면 삭제. 다음 주기가 올 때까지 조용한 상태. 반면 `approval_histories` / `_updated` / `_removed` / `cards.latest_*` 는
+    **영구 결과 저장소** 로 남는다.
 
 ---
 
@@ -3183,12 +3032,10 @@ NEW + REMOVED 로 중복 분류"** 되는 문제가 발생한다.
 외부 API 가 일시 장애로 **빈 응답** 을 주면, 순진한 통합 로직은 "기존 건 전부가 사라진 것" 으로 판정해서 본 테이블 데이터를 전부 `_removed` 로 이관해버린다. 복구 가능하긴 하지만 파국적.
 
 ```java
-if(temps.isEmpty() &&!olds.
-
-isEmpty()){
-        // 수집된 내역은 없고 기존 내역이 있으면, API 장애로 간주하고 처리 없이 완료
-        return;
-        }
+if (temps.isEmpty() && !olds.isEmpty()) {
+    // 수집된 내역은 없고 기존 내역이 있으면, API 장애로 간주하고 처리 없이 완료
+    return;
+}
 ```
 
 이 한 줄짜리 가드가 **"데이터 보수적 유지"** 원칙을 지킨다. **교훈**: 외부 API 가 주는 데이터가 평소보다 **극단적으로 적을 때** 는 판정을 보류하는 게 안전하다. 반응형이 아니라 방어형으로 설계할

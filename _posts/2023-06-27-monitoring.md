@@ -1,6 +1,6 @@
 ---
 layout: post
-title: 마이크로미타, 프로메테우스, 그라파나
+title: 마이크로미터, 프로메테우스, 그라파나
 tags: [devops, spring]
 ---
 
@@ -11,7 +11,7 @@ tags: [devops, spring]
   - 로그를 추상화 하는 SLF4J 를 떠올려보면 쉽게 이해가 될 것이다.
 - 개발자는 마이크로미터가 정한 표준 방법으로 메트릭(측정 지표)를 전달하면 된다. 그리고 사용하는 모니터링 툴에 맞는 구현체를 선택하면 된다. 이후에 모니터링 툴이 변경되어도 해당 구현체만 변경하면 된다. 애플리케이션 코드는 모니터링 툴이 변경되어도 그대로 유지할 수 있다.
 
-[각 모니터링 툴에 대한 자세한 내용은 마이크로미터 공식 메뉴얼을 참고하자](https://micrometer.io/docs)
+[각 모니터링 툴에 대한 자세한 내용은 마이크로미터 공식 매뉴얼을 참고하자](https://micrometer.io/docs)
 
 
 ## 메트릭 확인하기
@@ -42,7 +42,9 @@ http://localhost:8080/actuator/metrics/http.server.requests
 
 HTTP 요청수에서 일부 내용을 필터링 해서 확인해보자. /log 요청만 필터 (사전에 /log 요청을 해야 확인할 수 있음)   
 - http://localhost:8080/actuator/metrics/http.server.requests?tag=uri:/log
+
 /log 요청 & HTTP Status = 200
+
 - http://localhost:8080/actuator/metrics/http.server.requests?tag=uri:/log&tag=status:200
 
 
@@ -62,7 +64,8 @@ HTTP 요청수에서 일부 내용을 필터링 해서 확인해보자. /log 요
 **시스템 메트릭**
 시스템 메트릭을 제공한다. system. , process. , disk. 으로 시작한다.
 - CPU 지표
-- 파일 디스크립터 메트릭 가동 시간 메트릭
+- 파일 디스크립터 메트릭
+- 가동 시간 메트릭
 - 사용 가능한 디스크 공간
 
 **애플리케이션 시작 메트릭**
@@ -92,7 +95,7 @@ DataSource , 커넥션 풀에 관한 메트릭을 확인할 수 있다. jdbc.con
 
 **로그 메트릭**
 logback.events : logback 로그에 대한 메트릭을 확인할 수 있다.
-trace, debug, info, warn, error 각각의 로그 레벨에 따른 로그 수를 확인할 수 있다. 예를 들어서 error 로그 수가 급격히 높아진다면 위험한 신호로 받아드릴 수 있다.
+trace, debug, info, warn, error 각각의 로그 레벨에 따른 로그 수를 확인할 수 있다. 예를 들어서 error 로그 수가 급격히 높아진다면 위험한 신호로 받아들일 수 있다.
 
 **톰캣 메트릭**
 톰캣 메트릭은 tomcat. 으로 시작한다.
@@ -107,7 +110,8 @@ server:
 톰캣의 최대 쓰레드, 사용 쓰레드 수를 포함한 다양한 메트릭을 확인할 수 있다.
 
 **기타**
-- HTTP 클라이언트 메트릭( RestTemplate , WebClient ) 캐시 메트릭
+- HTTP 클라이언트 메트릭( RestTemplate , WebClient )
+- 캐시 메트릭
 - 작업 실행과 스케줄 메트릭
 - 스프링 데이터 리포지토리 메트릭
 - 몽고DB 메트릭
@@ -129,20 +133,21 @@ https://docs.spring.io/spring-boot/docs/current/reference/html/actuator.html#act
 그라파나는 매우 유연하고, 데이터를 그래프로 보여주는 툴이다. 수 많은 그래프를 제공하고, 프로메테우스를 포함한 다양한 데이터소스를 지원한다.
 
 1. 스프링 부트 액츄에이터와 마이크로미터를 사용하면 수 많은 메트릭을 자동으로 생성한다. 
-   - 마이크로미터 프로메테우스 구현체는 프로메테우스가 읽을 수 있는 포멧으로 메트릭을 생성한다.
+   - 마이크로미터 프로메테우스 구현체는 프로메테우스가 읽을 수 있는 포맷으로 메트릭을 생성한다.
 2. 프로메테우스는 이렇게 만들어진 메트릭을 지속해서 수집한다.
 3. 프로메테우스는 수집한 메트릭을 내부 DB에 저장한다.
 4. 사용자는 그라파나 대시보드 툴을 통해 그래프로 편리하게 메트릭을 조회한다. 이때 필요한 데이터는 프로메테우스를 통해서 조회한다.
 
 
-**포멧 차이**
-- jvm.info -> jvm_info : 프로메테우스는 . 대신에 _ 포멧을 사용한다. . 대신에 _ 포멧으로 변환된 것을 확인할 수 있다.
+**포맷 차이**
+- jvm.info -> jvm_info : 프로메테우스는 . 대신에 _ 포맷을 사용한다. . 대신에 _ 포맷으로 변환된 것을 확인할 수 있다.
 - logback.events -> logback_events_total : 로그수 처럼 지속해서 숫자가 증가하는 메트릭을 카운터라 한다. 프로메테우스는 카운터 메트릭의 마지막에는 관례상 _total 을 붙인다.
 - http.server.requests 이 메트릭은 내부에 요청수, 시간 합, 최대 시간 정보를 가지고 있었다. 프로메테우스에서는 다음 3가지로 분리된다.
   - http_server_requests_seconds_count : 요청 수 
   - http_server_requests_seconds_sum : 시간 합(요청수의 시간을 합함) 
   - http_server_requests_seconds_max : 최대 시간(가장 오래걸린 요청 수)
-대략 이렇게 포멧들이 변경된다고 보면 된다. 포멧 변경에 대한 부분은 진행하면서 자연스럽게 알아보자.
+
+대략 이렇게 포맷들이 변경된다고 보면 된다. 포맷 변경에 대한 부분은 진행하면서 자연스럽게 알아보자.
 
 ### 프로메테우스 - 수집 설정
 prometheus.yml

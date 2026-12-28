@@ -128,9 +128,7 @@ public final class AnsiColor {
 }
 
 // 사용
-System.out.
-
-println(AnsiColor.TIME_GRAY +"시간"+AnsiColor.RESET);
+System.out.println(AnsiColor.TIME_GRAY + "시간" + AnsiColor.RESET);
 ```
 
 | Kotlin             | Java                          | 차이점                 |
@@ -313,10 +311,10 @@ version = "1.0.1"        // OK
 
 ```java
 final String name = "edoc-api";  // final = 재할당 불가
-name ="other";                   // 컴파일 에러!
+name = "other";                  // 컴파일 에러!
 
 String version = "1.0.0";         // final 없음 = 재할당 가능
-version ="1.0.1";                // OK
+version = "1.0.1";               // OK
 ```
 
 | Kotlin                    | Java                           | 차이점               |
@@ -345,11 +343,11 @@ version!!                      // null 아님을 단언 (위험)
 ```java
 String version = null;         // Java는 모든 참조 타입이 nullable
 String name = "edoc";
-name =null;                   // 가능! (NPE 위험)
+name = null;                   // 가능! (NPE 위험)
 
 // null 체크 - 직접 해야 함
-	if(version !=null){
-int len = version.length();
+if (version != null) {
+	int len = version.length();
 }
 
 // Optional 사용 (Java 8+)
@@ -435,7 +433,7 @@ public Connection connect(String host) {
 }
 
 // Named argument - Java에 없음!
-connect("localhost",3000);
+connect("localhost", 3000);
 ```
 
 | Kotlin         | Java                     | 차이점        |
@@ -476,38 +474,26 @@ when (obj) {
 
 ```java
 // switch 표현식 (Java 14+)
-return switch(logLevel){
-	case FATAL,ERROR ->BG_BRIGHT_RED +line +RESET;
-    case WARN ->BG_BRIGHT_YELLOW +line +RESET;
-default ->BG_BRIGHT_WHITE +line +RESET;
+return switch (logLevel) {
+	case FATAL, ERROR -> BG_BRIGHT_RED + line + RESET;
+	case WARN -> BG_BRIGHT_YELLOW + line + RESET;
+	default -> BG_BRIGHT_WHITE + line + RESET;
 };
 
 // 조건 매칭 - Java에 없음! if-else 체인 필요
-	if(appDockerfile.
-
-exists()){
+if (appDockerfile.exists()) {
 	return MODULE_TYPE_APP;
-}else if(libDockerfile.
-
-exists()){
+} else if (libDockerfile.exists()) {
 	return MODULE_TYPE_LIB;
 }
 
 // 타입 매칭 - Java 17+ pattern matching
-	if(obj instanceof
-String s){
-	System.out.
-
-println("문자열: "+s.length());
-	}else if(obj instanceof
-Integer i){
-	System.out.
-
-println("정수: "+(i +1));
-	}else{
-	System.out.
-
-println("알 수 없음");
+if (obj instanceof String s) {
+	System.out.println("문자열: " + s.length());
+} else if (obj instanceof Integer i) {
+	System.out.println("정수: " + (i + 1));
+} else {
+	System.out.println("알 수 없음");
 }
 ```
 
@@ -541,20 +527,12 @@ val json = """
 
 ```java
 String name = "edoc-api";
-System.out.
-
-println("모듈: "+name);                         // 문자열 연결
-System.out.
-
-println("길이: "+name.length());
-	System.out.
-
-println("대문자: "+name.toUpperCase());
+System.out.println("모듈: " + name);                         // 문자열 연결
+System.out.println("길이: " + name.length());
+System.out.println("대문자: " + name.toUpperCase());
 
 // String.format 사용
-	System.out.
-
-println(String.format("모듈: %s, 길이: %d", name, name.length()));
+System.out.println(String.format("모듈: %s, 길이: %d", name, name.length()));
 
 // 여러 줄 문자열 (Java 15+)
 String json = """
@@ -673,22 +651,13 @@ val forced = name!!                               // null이면 NPE (위험!)
 
 ```java
 String fromEnv = System.getenv("BRANCH_NAME");
-if(fromEnv ==null)fromEnv =System.
-
-getenv("GIT_BRANCH");
-if(fromEnv !=null&&!fromEnv.
-
-isBlank())return
-
-sanitizeBranch(fromEnv);
+if (fromEnv == null) fromEnv = System.getenv("GIT_BRANCH");
+if (fromEnv != null && !fromEnv.isBlank()) return sanitizeBranch(fromEnv);
 
 // Java의 null 처리
 int length = name != null ? name.length() : 0;
 String upper = name != null ? name.toUpperCase() : null;
-if(name ==null)throw new
-
-IllegalArgumentException();
-
+if (name == null) throw new IllegalArgumentException();
 String forced = Objects.requireNonNull(name);
 ```
 
@@ -729,22 +698,10 @@ List<String> dockerfileModules = modules.stream()
 	.filter(module -> hasDockerfile(module, workspace))
 	.collect(Collectors.toList());
 
-Arrays.
-
-stream(output.trim().
-
-split(" "))
-	.
-
-filter(s ->!s.
-
-isBlank())
-	.
-
-map(String::toUpperCase)
-    .
-
-forEach(System.out::println);
+Arrays.stream(output.trim().split(" "))
+	.filter(s -> !s.isBlank())
+	.map(String::toUpperCase)
+	.forEach(System.out::println);
 
 // 체이닝 예제
 String result = modules.stream()
@@ -796,13 +753,11 @@ public String execGitCommand(String... args) {
 }
 
 // 호출
-execGitCommand("fetch","origin","--tags");
-
+execGitCommand("fetch", "origin", "--tags");
 execGitCommand("status");
 
 // 배열을 vararg로 전달 - 그냥 전달하면 됨
 String[] commands = {"fetch", "origin"};
-
 execGitCommand(commands);
 ```
 
@@ -847,9 +802,7 @@ with(person) {
 ```java
 // also - Java에 없음, 별도 변수 필요
 ObjectMapper mapper = new ObjectMapper().findAndRegisterModules();
-System.out.
-
-println("Mapper 초기화: "+mapper);
+System.out.println("Mapper 초기화: " + mapper);
 // mapper를 그대로 사용
 
 // let - Optional 또는 if문
@@ -861,23 +814,15 @@ int length = name != null ? name.length() : 0;
 
 // apply - Java에 없음, setter 따로 호출
 Person person = new Person();
-person.
-
-setName("Kim");
-person.
-
-setAge(30);
+person.setName("Kim");
+person.setAge(30);
 
 // run - Java에 없음
 String result = person.getName() + " is " + person.getAge() + " years old";
 
 // with - Java에 없음
-System.out.
-
-println(person.getName());
-	System.out.
-
-println(person.getAge());
+System.out.println(person.getName());
+System.out.println(person.getAge());
 ```
 
 | 스코프 함수          | 반환값   | 참조     | Java 대체          |
@@ -982,69 +927,31 @@ remoteUrl.substringAfterLast("/")
 ```java
 // removePrefix - Java에 없음! 직접 구현
 String result = raw;
-if(result.
-
-startsWith("refs/heads/")){
-result =result.
-
-substring("refs/heads/".length());
-	}
-	if(result.
-
-startsWith("origin/")){
-result =result.
-
-substring("origin/".length());
-	}
-result =result.
-
-trim();
+if (result.startsWith("refs/heads/")) {
+	result = result.substring("refs/heads/".length());
+}
+if (result.startsWith("origin/")) {
+	result = result.substring("origin/".length());
+}
+result = result.trim();
 
 // substringAfterLast - Java에 없음!
 int lastSlash = remoteUrl.lastIndexOf("/");
 String afterSlash = lastSlash >= 0 ? remoteUrl.substring(lastSlash + 1) : remoteUrl;
-if(afterSlash.
-
-endsWith(".git")){
-afterSlash =afterSlash.
-
-substring(0,afterSlash.length() -4);
-	}
+if (afterSlash.endsWith(".git")) {
+	afterSlash = afterSlash.substring(0, afterSlash.length() - 4);
+}
 
 // Java 문자열 메서드
-	"  hello  ".
-
-trim();                   // "hello"
-"hello".
-
-toUpperCase();                // "HELLO"
-"HELLO".
-
-toLowerCase();                // "hello"
-"hello world".
-
-split(" ");             // String[] 반환
-"hello".
-
-repeat(3);                    // "hellohellohello" (Java 11+)
-new
-
-StringBuilder("hello").
-
-reverse().
-
-toString();  // "olleh"
-"hello".
-
-substring(0,3);              // "hel"
-"hello".
-
-substring(2);                 // "llo"
-String.
-
-format("%5s","abc").
-
-replace(' ','0');  // "00abc" (복잡!)
+"  hello  ".trim();                   // "hello"
+"hello".toUpperCase();                // "HELLO"
+"HELLO".toLowerCase();                // "hello"
+"hello world".split(" ");             // String[] 반환
+"hello".repeat(3);                    // "hellohellohello" (Java 11+)
+new StringBuilder("hello").reverse().toString();  // "olleh"
+"hello".substring(0, 3);              // "hel"
+"hello".substring(2);                 // "llo"
+String.format("%5s", "abc").replace(' ', '0');  // "00abc" (복잡!)
 ```
 
 | Kotlin                  | Java                            | 차이점           |
@@ -1122,7 +1029,7 @@ appBuilder {
 }
 ```
 
-### 3.3 Property<T> - Gradle의 지연 평가
+### 3.3 `Property<T>` - Gradle의 지연 평가
 
 ```kotlin
 var ecrRegistry: Property<String> = objects.property(String::class.java)
@@ -1199,19 +1106,14 @@ AppBuilderExtension extension = obj instanceof AppBuilderExtension
 	: null;
 
 // 타입 체크 후 캐스팅 (Java 17+ 패턴 매칭)
-if(obj instanceof
-String s){
-	System.out.
-
-println(s.length());
-	}
+if (obj instanceof String s) {
+	System.out.println(s.length());
+}
 // Java 16 이하
-	if(obj instanceof String){
-String s = (String) obj;  // 수동 캐스팅 필요
-    System.out.
-
-println(s.length());
-	}
+if (obj instanceof String) {
+	String s = (String) obj;  // 수동 캐스팅 필요
+	System.out.println(s.length());
+}
 ```
 
 | Kotlin  | Java               | 차이점            |
@@ -1329,33 +1231,23 @@ FileInputStream("input.txt").use { input ->
 
 ```java
 // Java 7+ try-with-resources
-try(BufferedReader reader = new BufferedReader(
-	new InputStreamReader(process.getInputStream()))){
-	reader.
-
-lines().
-
-forEach(line ->{
-	System.out.
-
-println(formatLogLine(line));
+try (BufferedReader reader = new BufferedReader(
+		new InputStreamReader(process.getInputStream()))) {
+	reader.lines().forEach(line -> {
+		System.out.println(formatLogLine(line));
 	});
-	}
+}
 // try 블록 끝나면 자동으로 reader.close()
 
 // 파일 읽기
-	try(
-BufferedReader reader = new BufferedReader(new FileReader("data.txt"))){
-String content = reader.lines().collect(Collectors.joining("\n"));
+try (BufferedReader reader = new BufferedReader(new FileReader("data.txt"))) {
+	String content = reader.lines().collect(Collectors.joining("\n"));
 }
 
 // 여러 리소스
-	try(
-FileInputStream input = new FileInputStream("input.txt");
-FileOutputStream output = new FileOutputStream("output.txt")){
-	input.
-
-transferTo(output);
+try (FileInputStream input = new FileInputStream("input.txt");
+	 FileOutputStream output = new FileOutputStream("output.txt")) {
+	input.transferTo(output);
 }
 ```
 

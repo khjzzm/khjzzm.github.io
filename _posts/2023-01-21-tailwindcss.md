@@ -113,7 +113,7 @@ dark:bg-slate-900
 [https://tailwindcss.com/docs/dark-mode](https://tailwindcss.com/docs/dark-mode)
 
 **수동으로 다크 모드 전환**
-운영 체제 기본 설정에 의존하는 대신 수동으로 다크 모드 전환을 지원하려면 media 대신 class을 사용하십시오.
+운영 체제 기본 설정에 의존하는 대신 수동으로 다크 모드 전환을 지원하려면 media 대신 class를 사용하십시오.
 ```js
 // tailwind.config.js
 module.exports = {
@@ -146,7 +146,7 @@ Migrating to the JIT engine
 Tailwind CSS v3.0 이전: 거대한 CSS파일을 생성하고, 그 파일에 이미 정의해놓은 클래스들을 가져와 사용하는 방식.
 대략 20만줄 정도 되는 클래스로 가득찬 파일을 가져와 개발 단계에서 사용하기 때문에 매우 무겁고, 배포 전에는 purge를 해줘야 해서 번거로움
 
-Tailwind CSS v3.0이후: 사용자가 사용하는 스타일들만 그때 그때 생성해서 사용하는 방식. 여러 클래스들을 조합해서 사용할 수 있고, 매우 가볍고, 배포 전 purge를 해주지 않아도 되서 편함
+Tailwind CSS v3.0이후: 사용자가 사용하는 스타일들만 그때 그때 생성해서 사용하는 방식. 여러 클래스들을 조합해서 사용할 수 있고, 매우 가볍고, 배포 전 purge를 해주지 않아도 돼서 편함
 
 [https://tailwindcss.com/docs/upgrade-guide#migrating-to-the-jit-engine](https://tailwindcss.com/docs/upgrade-guide#migrating-to-the-jit-engine)
 

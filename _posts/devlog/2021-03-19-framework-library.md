@@ -103,7 +103,7 @@ const { data, isLoading } = useQuery({
 
 **Tailwind CSS** - 유틸리티 클래스 라이브러리지만:
 
-```css
+```jsx
 /* 정해진 클래스명 체계를 따라야 함 */
 <div className="flex items-center justify-center">
 ```

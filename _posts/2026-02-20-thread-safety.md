@@ -42,7 +42,7 @@ int count = 0;
 
 ```java
 String s = "hello";
-s =s +" world";  // 새 객체를 만든다. 원본 "hello"는 그대로.
+s = s + " world";  // 새 객체를 만든다. 원본 "hello"는 그대로.
 ```
 
 값이 바뀌지 않으니 여러 스레드가 동시에 읽어도 문제가 없다.
@@ -89,32 +89,17 @@ public StringBuilder append(String str) {
 StringBuilder sb = new StringBuilder();
 
 List<Thread> threads = new ArrayList<>();
-for(
-int i = 0;
-i< 100;i++){
-	threads.
+for (int i = 0; i < 100; i++) {
+	threads.add(new Thread(() -> {
+		for (int j = 0; j < 100; j++) {
+			sb.append("a");
+		}
+	}));
+}
+threads.forEach(Thread::start);
+for (Thread t : threads) t.join();
 
-add(new Thread(() ->{
-	for(
-int j = 0;
-j< 100;j++){
-	sb.
-
-append("a");
-        }
-			}));
-			}
-			threads.
-
-forEach(Thread::start);
-for(
-Thread t :threads)t.
-
-join();
-
-System.out.
-
-println(sb.length());
+System.out.println(sb.length());
 // 기대값: 10000
 // 실제: 9923, 9871, 또는 ArrayIndexOutOfBoundsException
 ```

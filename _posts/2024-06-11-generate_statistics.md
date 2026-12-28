@@ -4,7 +4,7 @@ title: Hibernate 통계 설정 (generate_statistics)
 tags: [jpa]
 ---
 
-~~~mysql
+~~~text
 ┌──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
            [10:04:46.418] [ INFO] [http-nio-8080-exec-1] o.h.e.i.StatisticalLoggingSessionEventListener :258           
 │ Session Metrics {

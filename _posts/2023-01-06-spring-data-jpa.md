@@ -48,7 +48,7 @@ tags: [spring, jpa]
     - 테스트
 
 참고:스프링부트를 통해 복잡한 설정이 다 자동화 되었다. `persistence.xml` 도 없고 `LocalContainerEntityManagerFactoryBean` 도 없다.
-스프링 부트를 통한 추가 설정은 스프링 부트 메뉴얼을 참고하고, 스프링 부트를 사용하지 않고 순수 스프링과 JPA 설정 방법은 자바 ORM 표준 JPA 프로그래밍 책을 참고하자.
+스프링 부트를 통한 추가 설정은 스프링 부트 매뉴얼을 참고하고, 스프링 부트를 사용하지 않고 순수 스프링과 JPA 설정 방법은 자바 ORM 표준 JPA 프로그래밍 책을 참고하자.
 
 ## JavaConfig 설정- 스프링 부트 사용시 생략 가능
 
@@ -227,8 +227,8 @@ public interface MemberRepository extends Repository<Member, Long> {
 ~~~
 
 ### 벌크성 수정 쿼리
-- 벌크성 수정, 삭제 쿼리는 @Modifying 어노테이션을 
-  - 사용 사용하지 않으면 다음 예외 발생
+- 벌크성 수정, 삭제 쿼리는 @Modifying 어노테이션을 사용
+  - 사용하지 않으면 다음 예외 발생
   - org.hibernate.hql.internal.QueryExecutionRequestException: Not supported for DML operation
 - 벌크성 쿼리를 실행하고 나서 영속성 컨텍스트 초기화: @Modifying(clearAutomatically = true) (이 옵션의 기본값은 false )
   - 이 옵션 없이 회원을 findById로 다시 조회하면 영속성 컨텍스트에 과거 값이 남아서 문제가 될 수 있다. 만약 다시 조회해야 하면 꼭 영속성 컨텍스트를 초기화 하자.
@@ -270,7 +270,10 @@ List<Member> findMemberEntityGraph();
 List<Member> findByUsername(String username)
 ~~~
 
-### JPA Hint & Lock JPA Hint
+### JPA Hint & Lock
+
+**JPA Hint**
+
 JPA 쿼리 힌트(SQL 힌트가 아니라 JPA 구현체에게 제공하는 힌트)
 
 ~~~java
@@ -416,7 +419,7 @@ public String list(
 **Page를 1부터 시작하기**
 
 스프링 데이터는 Page를 0부터 시작한다. 만약 1부터 시작하려면?
-1. Pageable, Page를 파리미터와 응답 값으로 사용히지 않고, 직접 클래스를 만들어서 처리한다. 그리고 직접 PageRequest(Pageable 구현체)를 생성해서 리포지토리에 넘긴다. 물론 응답값도 Page 대신에 직접 만들어서 제공해야 한다.
+1. Pageable, Page를 파라미터와 응답 값으로 사용하지 않고, 직접 클래스를 만들어서 처리한다. 그리고 직접 PageRequest(Pageable 구현체)를 생성해서 리포지토리에 넘긴다. 물론 응답값도 Page 대신에 직접 만들어서 제공해야 한다.
 2. spring.data.web.pageable.one-indexed-parameters 를 true 로 설정한다. 그런데 이 방법은 web에서 page 파라미터를 -1 처리 할 뿐이다. 따라서 응답값인 Page 에 모두 0 페이지 인덱스를 사용하는 한계가 있다.
 
 
@@ -471,10 +474,10 @@ public interface Persistable<ID> {
 }
 ~~~
 
-JPA 식별자 생성 전략이 `@GenerateValue` 면 `save()` 호출 시점에 식별자가 없으므로 새로운 엔티티로 인식해서 정상 동작한다.
+JPA 식별자 생성 전략이 `@GeneratedValue` 면 `save()` 호출 시점에 식별자가 없으므로 새로운 엔티티로 인식해서 정상 동작한다.
 그런데 JPA 식별자 생성 전략이 @Id 만 사용해서 직접 할당이면 이미 식별자 값이 있는 상태로 save() 를 호출한다. 따라서 이 경우 merge() 가 호출된다.
 merge() 는 우선 DB를 호출해서 값을 확인하고, DB에 값이 없으면 새로운 엔티티로 인지하므로 매우 비효율 적이다. 
-따라서 Persistable 를 사용해서 새로운 엔티티 확인 여부를 직접 구현하게는 효과적이다. 
+따라서 Persistable 를 사용해서 새로운 엔티티 확인 여부를 직접 구현하는게 효과적이다. 
 참고로 등록시간( @CreatedDate )을 조합해서 사용하면 이 필드로 새로운 엔티티 여부를 편리하게 확인할 수 있다. (@CreatedDate에 값이 없으면 새로운 엔티티로 판단)
 
 
@@ -506,7 +509,7 @@ merge() 는 우선 DB를 호출해서 값을 확인하고, DB에 값이 없으�
   - firstname = ?0 or (firstname = ?1 and lastname = ?2)
 - 매칭 조건이 매우 단순함
   - 문자는 starts/contains/ends/regex
-  - 다른속성은정확한매칭( = )만지원
+  - 다른 속성은 정확한 매칭( = )만 지원
 
 참고
 - 실무에서 사용하기에는 매칭 조건이 너무 단순하고, LEFT 조인이 안됨
@@ -538,7 +541,7 @@ select m.username from member m where m.username='m1';`
 SQL에서도 select절에서 username만 조회(Projection)하는 것을 확인
 
 
-**인터페이스 기반 Open Proejctions**
+**인터페이스 기반 Open Projections**
 ~~~java
 public interface UsernameOnly { 
     @Value("#{target.username + ' ' + target.age + ' ' + target.team.name}")
@@ -549,7 +552,7 @@ public interface UsernameOnly {
 
 
 동적 Projections   
-다음과 같이 Generic type을 주면, 동적으로 프로젝션 데이터 번경 가능
+다음과 같이 Generic type을 주면, 동적으로 프로젝션 데이터 변경 가능
 ~~~java
 <T> List<T> findProjectionsByUsername(String username, Class<T> type);
 ~~~
@@ -592,15 +595,15 @@ public interface NestedClosedProjection {
   - Tuple
   - DTO(스프링 데이터 인터페이스 Projections 지원)
 - 제약
- - Sort 파라미터를 통한 정렬이 정상 동작하지 않을 수 있음(믿지 말고 직접 처리) 
- - PQL처럼 애플리케이션 로딩 시점에 문법 확인 불가
- - 동적 쿼리 불가
+  - Sort 파라미터를 통한 정렬이 정상 동작하지 않을 수 있음(믿지 말고 직접 처리) 
+  - JPQL처럼 애플리케이션 로딩 시점에 문법 확인 불가
+  - 동적 쿼리 불가
 
-- JPQL은 위치 기반 파리미터를 1부터 시작하지만 네이티브 SQL은 0부터 시작
+- JPQL은 위치 기반 파라미터를 1부터 시작하지만 네이티브 SQL은 0부터 시작
 - 네이티브 SQL을 엔티티가 아닌 DTO로 변환은 하려면
   - DTO 대신 JPA TUPLE 조회
   - DTO 대신 MAP 조회
   - @SqlResultSetMapping 복잡
   - Hibernate ResultTransformer를 사용해야함 복잡
-  - https://vladmihalcea.com/the-best-way-to-map-a-projection-query-to-a-dto-with-jpa- and-hibernate/
+  - https://vladmihalcea.com/the-best-way-to-map-a-projection-query-to-a-dto-with-jpa-and-hibernate/
   - 네이티브 SQL을 DTO로 조회할 때는 JdbcTemplate or myBatis 권장

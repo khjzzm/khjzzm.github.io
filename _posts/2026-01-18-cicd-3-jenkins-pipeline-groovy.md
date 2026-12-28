@@ -1492,7 +1492,7 @@ def divide(a, b) {
 
 ## 4. 선언형 Pipeline (Declarative)
 
-### 5.1 기본 구조
+### 4.1 기본 구조
 
 ```groovy
 pipeline {
@@ -1709,7 +1709,7 @@ stages {
 }
 ```
 
-### 5.5 병렬 실행 (parallel)
+### 4.5 병렬 실행 (parallel)
 
 ```groovy
 stages {

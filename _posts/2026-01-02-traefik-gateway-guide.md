@@ -337,20 +337,20 @@ curl http://localhost:8082/main-api/api/v1/dashboard
 특정 서비스를 개발 서버(`dev.api.example.com`)로 프록시하려면:
 
 1. `gateway.yaml`에서 해당 라우터 설정 변경:
-```yaml
-users-router:
-  rule: PathPrefix(`/users`)
-  entryPoints: [ web ]
-  #service: local-users-service             # 주석 처리
-  #middlewares: [ strip-prefix-middleware ] # 주석 처리
-  service: dev-service                       # 활성화
-  middlewares: [ dev-header-middleware ]     # 활성화
-```
+   ```yaml
+   users-router:
+     rule: PathPrefix(`/users`)
+     entryPoints: [ web ]
+     #service: local-users-service             # 주석 처리
+     #middlewares: [ strip-prefix-middleware ] # 주석 처리
+     service: dev-service                       # 활성화
+     middlewares: [ dev-header-middleware ]     # 활성화
+   ```
 
 2. Traefik 컨테이너 재시작:
-```bash
-docker restart traefik-gateway
-```
+   ```bash
+   docker restart traefik-gateway
+   ```
 
 ### 4. 대시보드 접근
 

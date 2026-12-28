@@ -4,9 +4,9 @@ title: 컴포넌트 스캔
 tags: [spring]
 ---
 
-## 컴포넌트 스캔과 으존관계 자동 주입 시작하기
+## 컴포넌트 스캔과 의존관계 자동 주입 시작하기
 
-- 스프링 빈을 등록할 때는 자바 코드의 @Bean이나 XML의 <bean> 등을 통해서 설정 정보에 직접 등록할 스프링 빈을 나열했다.
+- 스프링 빈을 등록할 때는 자바 코드의 @Bean이나 XML의 `<bean>` 등을 통해서 설정 정보에 직접 등록할 스프링 빈을 나열했다.
 - 이렇게 등록해야 할 스프링 빈이 수십, 수백개가 되면 일일이 등록하기도 귀찮고, 설정 정보도 커지고, 누락하는 문제도 발생한다. 역시 개발자는 반복을 싫어한다.(무엇보다 귀찮다 ㅠㅠ)
 - 스프링은 설정 정보가 없어도 자동으로 스프링 빈을 등록하는 컴포넌트 스캔이라는 기능을 제공한다. 또 의존관계도 자동으로 주입하는 @Autowired 라는 기능도 제공한다.
 
@@ -56,7 +56,7 @@ excludeFilters 를 이용해서 설정정보는 컴포넌트 스캔 대상에서
 
 예를 들어서 프로젝트가 다음과 같이 구조가 되어 있으면
 - com.hello
-- com.hello.serivce
+- com.hello.service
 - com.hello.repository
 
 com.hello 프로젝트 시작 루트, 여기에 AppConfig 같은 메인 설정 정보를 두고,
@@ -69,7 +69,7 @@ com.hello 프로젝트 시작 루트, 여기에 AppConfig 같은 메인 설정 �
 프로젝트 시작 루트 위치에 두는 것이 관례이다. (그리고 이 설정안에 바로 @ComponentScan 이 들어있다!)
 
 ### 컴포넌트 스캔 기본 대상
-컴포넌트 스캔은 @Component 뿐만 아니라 다음과 내용도 추가로 대상에 포함한다.
+컴포넌트 스캔은 @Component 뿐만 아니라 다음 내용도 추가로 대상에 포함한다.
 
 - @Component : 컴포넌트 스캔에서 사용
 - @Controller : 스프링 MVC 컨트롤러에서 사용
@@ -127,7 +127,7 @@ FilterType은 5가지 옵션이 있다.
 3. ASPECTJ: AspectJ 패턴 사용
    - ex) org.example..*Service+
 4. REGEX: 정규 표현식
-   - ex) org\.example\.Default.*
+   - ex) `org\.example\.Default.*`
 5. CUSTOM: TypeFilter 이라는 인터페이스를 구현해서 처리
    - ex) org.example.MyTypeFilter
 

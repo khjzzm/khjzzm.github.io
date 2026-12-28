@@ -172,7 +172,7 @@ dependencies {
 - **로깅 구현체** - 코드에서는 `SLF4J` 인터페이스만 쓰고, 실제 구현(`Logback`)은 런타임에 바인딩
 - **Spring DevTools** - 개발 시 자동 재시작 등의 기능을 제공하지만 코드에서 직접 참조하지 않음
 
-```kotlin
+```groovy
 // bank-scheduler/build.gradle
 dependencies {
     runtimeOnly 'org.springframework.boot:spring-boot-devtools'
@@ -228,7 +228,7 @@ dependencies {
 
 Lombok이 대표적인 예시로, `@Getter`, `@Builder` 등의 어노테이션을 처리해서 getter/builder 코드를 컴파일 타임에 생성한다. 런타임에는 필요 없으므로 `compileOnly`와 함께 사용한다.
 
-```kotlin
+```groovy
 // bank-scheduler/build.gradle (Java 프로젝트)
 dependencies {
     compileOnly 'org.projectlombok:lombok'

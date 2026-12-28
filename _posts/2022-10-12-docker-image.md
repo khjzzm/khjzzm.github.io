@@ -20,9 +20,10 @@ docker build -t subicura/ubuntu:git01 .
 docker build -t {이미지명:이미지태그} {빌드 컨텍스트} 
 
 현재 디렉토리의 Dockerfile로 빌드
-  - -f <Dockerfile 위치> 옵션을 사용해 다른 위치의 Dockerfile 파일 사용 가능
+  - `-f <Dockerfile 위치>` 옵션을 사용해 다른 위치의 Dockerfile 파일 사용 가능
   - -t 명령어로 도커 이미지 이름을 지정
   - {네임스페이스}/{이미지이름}:{태그} 형식
+
 마지막에는 빌드 컨텍스트 위치를 지정
   - 현재 디렉터리를 의미하는 점(.)을 주로 사용
   - 필요한 경우 다른 디렉터리를 지정할 수도 있음

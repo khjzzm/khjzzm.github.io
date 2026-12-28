@@ -10,11 +10,11 @@ __Parameter 0 of constructor in package required a single bean, but 3 were found
 위와 같이 같은 타입의 빈이 여러개인 경우 오류와 함께 해결을 위한 방법으로 3가지를 제시한다.  
 __Consider marking one of the beans as @Primary, updating the consumer to accept multiple beans, or using @Qualifier to identify the bean that should be consumed__
 
-1. Consider making one of the beans as @Primary
+1. Consider marking one of the beans as @Primary
 2. updating the consumer to accept multiple beans
 3. using @Qualifier to identify the bean that should be consumed
 
-### @Primary Annotation 화용
+### @Primary Annotation 활용
 @Primary Annotation 을 활용하면 BookRepository 를 상속받은 class 들 중, 최우선으로 의존성을 부여받게 된다.
 
 ### List

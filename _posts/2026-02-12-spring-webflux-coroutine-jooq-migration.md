@@ -45,7 +45,7 @@ tags: [ spring, kotlin, database, architecture, performance ]
 
 #### 부록
 
-- [FIXME: commons-util로 공통 모듈 추출](#fixme-commons-util로-공통-모듈-추출)
+- [부록: commons-util로 공통 모듈 추출](#부록-commons-util로-공통-모듈-추출)
 
 ---
 
@@ -146,38 +146,17 @@ Reactive:       스레드를 적게 쓰자 (이벤트 루프 모델)
 ```java
 // 명령형 (Imperative) - 어떻게 하는지를 기술
 List<String> results = new ArrayList<>();
-for(
-Fax fax :faxList){
-	if(fax.
-
-getStatus() ==SENT){
-	results.
-
-add(fax.getTitle().
-
-toUpperCase());
-	}
-	}
+for (Fax fax : faxList) {
+    if (fax.getStatus() == SENT) {
+        results.add(fax.getTitle().toUpperCase());
+    }
+}
 
 // 선언형 (Reactive) - 무엇을 하는지를 기술
-	Flux.
-
-fromIterable(faxList)
-    .
-
-filter(fax ->fax.
-
-getStatus() ==SENT)
-	.
-
-map(fax ->fax.
-
-getTitle().
-
-toUpperCase())
-	.
-
-subscribe(results::add);
+Flux.fromIterable(faxList)
+    .filter(fax -> fax.getStatus() == SENT)
+    .map(fax -> fax.getTitle().toUpperCase())
+    .subscribe(results::add);
 ```
 
 #### Observer 패턴에서 Reactive로
@@ -362,9 +341,7 @@ Mono<Fax> fax = faxRepository.findById(faxSeq);
 Flux<Fax> faxes = faxRepository.findByStatus(SENT);
 
 // subscribe() 전까지 아무 일도 일어나지 않는다 (lazy)
-fax.
-
-subscribe(System.out::println);  // 이 시점에 실행
+fax.subscribe(System.out::println);  // 이 시점에 실행
 ```
 
 #### 주요 연산자
@@ -376,33 +353,17 @@ Reactor의 강점은 풍부한 연산자로 데이터 파이프라인을 선언�
 ```java
 // map - 동기 변환 (1:1)
 Mono.just(fax)
-    .
-
-map(Fax::getTitle)               // Fax → String
-    .
-
-map(String::toUpperCase)          // String → String
+    .map(Fax::getTitle)               // Fax → String
+    .map(String::toUpperCase)         // String → String
 
 // flatMap - 비동기 변환 (1:1, 내부에서 Mono/Flux 반환)
-Mono.
-
-just(faxSeq)
-    .
-
-flatMap(seq ->faxRepository.
-
-findById(seq))  // Long → Mono<Fax>
-	// flatMap은 Mono를 풀어서(flatten) 연결한다
+Mono.just(faxSeq)
+    .flatMap(seq -> faxRepository.findById(seq))  // Long → Mono<Fax>
+    // flatMap은 Mono를 풀어서(flatten) 연결한다
 
 // flatMapMany - Mono → Flux 변환
-	Mono.
-
-just(userId)
-    .
-
-flatMapMany(id ->faxRepository.
-
-findByUserId(id))  // Mono → Flux
+Mono.just(userId)
+    .flatMapMany(id -> faxRepository.findByUserId(id))  // Mono → Flux
 ```
 
 `map` vs `flatMap`의 차이:
@@ -416,20 +377,10 @@ flatMap: T → Mono<R>        (비동기 변환, 다른 리액티브 호출과 �
 
 ```java
 Flux.fromIterable(faxList)
-    .
-
-filter(fax ->fax.
-
-getStatus() ==SENT)    // 조건에 맞는 것만
-	.
-
-distinct()                                // 중복 제거
-    .
-
-take(10)                                  // 처음 10개만
-    .
-
-skip(5)                                   // 처음 5개 건너뛰기
+    .filter(fax -> fax.getStatus() == SENT)   // 조건에 맞는 것만
+    .distinct()                               // 중복 제거
+    .take(10)                                 // 처음 10개만
+    .skip(5)                                  // 처음 5개 건너뛰기
 ```
 
 ##### 조합 (Combining)
@@ -439,63 +390,33 @@ skip(5)                                   // 처음 5개 건너뛰기
 Mono<Fax> fax = faxRepository.findById(seq);
 Mono<User> user = userRepository.findById(userSeq);
 
-Mono.
-
-zip(fax, user)
-    .
-
-map(tuple ->new
-
-FaxDetail(tuple.getT1(),tuple.
-
-getT2()));
+Mono.zip(fax, user)
+    .map(tuple -> new FaxDetail(tuple.getT1(), tuple.getT2()));
 // 두 쿼리가 동시에 실행된다 (비동기)
 
 // switchIfEmpty - 값이 없을 때 대체
-	faxRepository.
-
-findById(seq)
-    .
-
-switchIfEmpty(Mono.error(new FaxNotFoundException(seq)));
+faxRepository.findById(seq)
+    .switchIfEmpty(Mono.error(new FaxNotFoundException(seq)));
 
 // concat - 순서대로 연결
-	Flux.
-
-concat(recentFaxes, archiveFaxes);  // 첫 번째가 끝나면 두 번째 시작
+Flux.concat(recentFaxes, archiveFaxes);  // 첫 번째가 끝나면 두 번째 시작
 ```
 
 #### 에러 처리
 
 ```java
 faxRepository.findById(seq)
-// 에러 시 대체값 반환
-    .
-
-onErrorReturn(Fax.empty())
-	// 에러 시 다른 Mono로 전환
-	.
-
-onErrorResume(e ->{
-	log.
-
-warn("조회 실패: {}",e.getMessage());
-	return Mono.
-
-empty();
+    // 에러 시 대체값 반환
+    .onErrorReturn(Fax.empty())
+    // 에러 시 다른 Mono로 전환
+    .onErrorResume(e -> {
+        log.warn("조회 실패: {}", e.getMessage());
+        return Mono.empty();
     })
-		// 에러 변환 (래핑)
-		.
-
-onErrorMap(e ->new
-
-FaxServiceException("팩스 조회 실패",e))
-	// 에러 로깅 (스트림은 계속)
-	.
-
-doOnError(e ->log.
-
-error("에러 발생",e));
+    // 에러 변환 (래핑)
+    .onErrorMap(e -> new FaxServiceException("팩스 조회 실패", e))
+    // 에러 로깅 (스트림은 계속)
+    .doOnError(e -> log.error("에러 발생", e));
 ```
 
 #### Scheduler와 스레드 제어
@@ -504,33 +425,15 @@ Reactor는 기본적으로 `subscribe()`를 호출한 스레드에서 실행된�
 스레드를 전환하려면 Scheduler를 사용한다.
 
 ```java
-Flux.range(1,100)
-    .
+Flux.range(1, 100)
+    .map(i -> blockingOperation(i))              // 이 작업을 어디서 실행할 것인가?
+    .subscribeOn(Schedulers.boundedElastic())    // 구독 시점부터 별도 스레드
+    .subscribe();
 
-map(i ->
-
-blockingOperation(i))              // 이 작업을 어디서 실행할 것인가?
-	.
-
-subscribeOn(Schedulers.boundedElastic())     // 구독 시점부터 별도 스레드
-	.
-
-subscribe();
-
-Flux.
-
-range(1,100)
-    .
-
-publishOn(Schedulers.parallel())            // 이 지점부터 다운스트림을 병렬 스레드로
-	.
-
-map(i ->
-
-cpuIntensiveWork(i))
-	.
-
-subscribe();
+Flux.range(1, 100)
+    .publishOn(Schedulers.parallel())            // 이 지점부터 다운스트림을 병렬 스레드로
+    .map(i -> cpuIntensiveWork(i))
+    .subscribe();
 ```
 
 | Scheduler                     | 용도                           |
@@ -550,37 +453,17 @@ publishOn:   이후 연산자의 실행 스레드를 전환 — 지정 위치부
 ```java
 // Cold Publisher - 구독할 때마다 새로 시작 (기본)
 Flux<Integer> cold = Flux.range(1, 3);
-cold.
-
-subscribe(i ->System.out.
-
-println("A: "+i));  // A: 1, 2, 3
-	cold.
-
-subscribe(i ->System.out.
-
-println("B: "+i));  // B: 1, 2, 3 (처음부터 다시)
+cold.subscribe(i -> System.out.println("A: " + i));  // A: 1, 2, 3
+cold.subscribe(i -> System.out.println("B: " + i));  // B: 1, 2, 3 (처음부터 다시)
 
 // Hot Publisher - 구독 시점부터 공유
 Sinks.Many<String> sink = Sinks.many().multicast().onBackpressureBuffer();
 Flux<String> hot = sink.asFlux();
 
-hot.
-
-subscribe(s ->System.out.
-
-println("A: "+s));
-	sink.
-
-tryEmitNext("hello");  // A: hello
-hot.
-
-subscribe(s ->System.out.
-
-println("B: "+s));
-	sink.
-
-tryEmitNext("world");  // A: world, B: world (B는 hello를 못 받음)
+hot.subscribe(s -> System.out.println("A: " + s));
+sink.tryEmitNext("hello");  // A: hello
+hot.subscribe(s -> System.out.println("B: " + s));
+sink.tryEmitNext("world");  // A: world, B: world (B는 hello를 못 받음)
 ```
 
 | 타입       | 비유               | 특징                        |
@@ -751,7 +634,7 @@ WebFlux(Netty)는 기본 스레드가 **CPU 코어 수만큼**(보통 4~8개)밖
 .onEach { Thread.sleep(1000) }  // Netty 이벤트 루프 스레드가 멈춤 → 서버 전체 마비
 
 // 좋은 예 — 코루틴 suspend (현재 코드)
-    .onEach { delay(1000) }        // 스레드 반환 → 다른 요청 계속 처리
+.onEach { delay(1000) }        // 스레드 반환 → 다른 요청 계속 처리
 ```
 
 이것이 **리액티브/코루틴의 핵심 장점**이다 — 적은 스레드로 많은 동시 요청을 처리할 수 있는 이유.
@@ -907,11 +790,9 @@ JDBC는 1997년에 만들어졌다. 당시에는 non-blocking I/O라는 개념 �
 Connection conn = dataSource.getConnection();    // blocking: 커넥션 획득 대기
 PreparedStatement ps = conn.prepareStatement(sql);
 ResultSet rs = ps.executeQuery();                // blocking: DB 응답 대기
-while(rs.
-
-next()){                              // blocking: 행 읽기 대기
-	// ...
-	}
+while (rs.next()) {                              // blocking: 행 읽기 대기
+    // ...
+}
 ```
 
 모든 호출이 스레드를 blocking한다. WebFlux의 이벤트 루프에서 JDBC를 호출하면 이벤트 루프가 멈춘다.
@@ -933,34 +814,16 @@ DataSource                          ConnectionFactory
 ```java
 // R2DBC - non-blocking
 connectionFactory.create()                       // Mono<Connection>
-    .
-
-flatMapMany(conn ->
-	conn.
-
-createStatement("SELECT * FROM faxes WHERE status = $1")
-            .
-
-bind("$1","SENT")
-            .
-
-execute()                           // Flux<Result>
+    .flatMapMany(conn ->
+        conn.createStatement("SELECT * FROM faxes WHERE status = $1")
+            .bind("$1", "SENT")
+            .execute()                           // Flux<Result>
     )
-		.
-
-flatMap(result ->result.
-
-map((row, meta) ->
-	new
-
-Fax(row.get("fax_seq", Long .class),
-                row.
-
-get("title",String .class))
-	))
-	.
-
-subscribe(System.out::println);             // 이 시점에 실행
+    .flatMap(result -> result.map((row, meta) ->
+        new Fax(row.get("fax_seq", Long.class),
+                row.get("title", String.class))
+    ))
+    .subscribe(System.out::println);             // 이 시점에 실행
 ```
 
 #### Spring Data R2DBC
@@ -982,15 +845,9 @@ public interface FaxRepository extends ReactiveCrudRepository<Fax, Long> {
 ```java
 // 사용
 faxRepository.findById(1L)                    // Mono<Fax>
-faxRepository.
-
-findByStatus("SENT")            // Flux<Fax>
-faxRepository.
-
-save(fax)                       // Mono<Fax>
-faxRepository.
-
-deleteById(1L)                  // Mono<Void>
+faxRepository.findByStatus("SENT")            // Flux<Fax>
+faxRepository.save(fax)                       // Mono<Fax>
+faxRepository.deleteById(1L)                  // Mono<Void>
 ```
 
 #### 지원 데이터베이스
@@ -1018,38 +875,30 @@ deleteById(1L)                  // Mono<Void>
 
 Reactor의 `Mono`/`Flux` 체인은 강력하지만 읽기 어렵다.
 
-```java
+```kotlin
 // Reactor만 사용 (콜백 체인)
-fun sendFax(dto:FaxSendDto):Mono
-
-<FaxSeqVo> {
-	return faxRepository.nextSeq()
-		.flatMap {
-		seq ->
-			val fax = Fax.of(seq, dto)
-		faxRepository.save(fax)
-			.then(faxYearRepository.save(FaxYear.of(fax)))
-			.then(queueRepository.save(AssignQueue.of(fax)))
-			.thenReturn(FaxSeqVo(seq))
-	}
-        .onErrorMap {
-		e ->
-			FaxSendException("팩스 전송 실패", e)
-	}
+fun sendFax(dto: FaxSendDto): Mono<FaxSeqVo> {
+    return faxRepository.nextSeq()
+        .flatMap { seq ->
+            val fax = Fax.of(seq, dto)
+            faxRepository.save(fax)
+                .then(faxYearRepository.save(FaxYear.of(fax)))
+                .then(queueRepository.save(AssignQueue.of(fax)))
+                .thenReturn(FaxSeqVo(seq))
+        }
+        .onErrorMap { e ->
+            FaxSendException("팩스 전송 실패", e)
+        }
 }
 
 // Coroutine 사용 (순차적으로 읽힌다)
-suspend fun
-
-sendFax(dto:FaxSendDto):
-
-FaxSeqVo {
-	val seq = faxRepository.nextSeq().awaitSingle()
-	val fax = Fax.of(seq, dto)
-	faxRepository.save(fax).awaitSingle()
-	faxYearRepository.save(FaxYear.of(fax)).awaitSingle()
-	queueRepository.save(AssignQueue.of(fax)).awaitSingle()
-	return FaxSeqVo(seq)
+suspend fun sendFax(dto: FaxSendDto): FaxSeqVo {
+    val seq = faxRepository.nextSeq().awaitSingle()
+    val fax = Fax.of(seq, dto)
+    faxRepository.save(fax).awaitSingle()
+    faxYearRepository.save(FaxYear.of(fax)).awaitSingle()
+    queueRepository.save(AssignQueue.of(fax)).awaitSingle()
+    return FaxSeqVo(seq)
 }
 ```
 
@@ -1184,8 +1033,7 @@ suspend fun processAll() {
 ```kotlin
 // awaitFirstOrDefault — 기본값
 val status = Mono.from(
-    dsl.select(FAXES.SEND_STATUS).from(FAXES).where(...
-)
+    dsl.select(FAXES.SEND_STATUS).from(FAXES).where(...)
 ).map { it.value1() }
     .awaitFirstOrDefault("UNKNOWN")     // 없으면 "UNKNOWN"
 
@@ -1371,16 +1219,16 @@ PostgreSQL (R2DBC, non-blocking)
 
 ##### 제거
 
-```kotlin
+```diff
 // Spring MVC → WebFlux로 대체
--implementation("org.springframework.boot:spring-boot-starter-web")
+- implementation("org.springframework.boot:spring-boot-starter-web")
 
 // MyBatis → jOOQ로 대체
--MyBatis 관련 의존성 전부
+- MyBatis 관련 의존성 전부
 
 // MockMvc 테스트
-        -testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
--testImplementation("org.springframework.restdocs:spring-restdocs-mockmvc")
+- testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+- testImplementation("org.springframework.restdocs:spring-restdocs-mockmvc")
 ```
 
 ##### 추가
@@ -2596,7 +2444,7 @@ databasePopulator        — SQL 스크립트 테이블 초기화
 dataSourceInitializer    — DataSourceInitializer
 ```
 
-+ `DatabaseInitializerUtil.kt` (105줄) — DB 존재 확인, CREATE DATABASE, uuid-ossp 확장 설치
+\+ `DatabaseInitializerUtil.kt` (105줄) — DB 존재 확인, CREATE DATABASE, uuid-ossp 확장 설치
 
 #### 리액티브: JooqConfig.kt (빈 1개)
 
@@ -2655,8 +2503,7 @@ class DatabaseInitConfig {
         return ApplicationR2dbcScriptDatabaseInitializer(connectionFactory, sqlInitProperties)
     }
 
-    private fun createDatabaseIfNotExists(...) { /* DB 자동 생성 로직 — 아래 상세 설명 */
-    }
+    private fun createDatabaseIfNotExists(...) { /* DB 자동 생성 로직 — 아래 상세 설명 */ }
 }
 ```
 
@@ -3229,7 +3076,7 @@ class FaxServiceImpl(
 
 #### FaxRepository — jOOQ + R2DBC 쿼리 전담
 
-jOOQ 코드 생성으로 만들어진 `FAXES` 상수를 사용한다 (자동 생성 — 10장 참고).
+jOOQ 코드 생성으로 만들어진 `FAXES` 상수를 사용한다 (자동 생성 — 24장 참고).
 
 ```kotlin
 import com.knet.msa.fax.reactive.jooq.tables.Faxes.FAXES  // 자동 생성된 테이블 클래스
@@ -3370,7 +3217,7 @@ class FaxServiceImpl(...) {
 
 - `@Transactional(readOnly = true)`: 클래스 레벨에서 기본 읽기 전용
 - `@Transactional`: 쓰기 메서드만 개별 지정 → 예외 발생 시 자동 롤백
-- R2DBC에서는 `TransactionAwareConnectionFactoryProxy`가 Reactor Context를 통해 트랜잭션을 전파한다 (3장 JooqConfig 참고)
+- R2DBC에서는 `TransactionAwareConnectionFactoryProxy`가 Reactor Context를 통해 트랜잭션을 전파한다 (15장 JooqConfig 참고)
 
 #### data class `copy()` — 불변 객체 패턴
 
@@ -3388,7 +3235,7 @@ R2DBC 환경에서는 JPA Entity가 아닌 순수 `data class`를 사용한다.
 
 #### Coroutine 어댑터 정리
 
-현재 코드에서 사용하는 어댑터 (전체 목록은 "Mono와 Flux" 장 참고):
+현재 코드에서 사용하는 어댑터 (전체 목록은 7장 "Coroutine 어댑터 — 전체 목록" 절 참고):
 
 | 어댑터                  | 결과   | empty일 때 | 사용 위치                                 |
 |----------------------|------|----------|---------------------------------------|
@@ -4030,7 +3877,7 @@ R2DBC + Spring Data R2DBC  ← 가능
 
 #### 분리 효과
 
-실제 코드는 4장 참고. 분리 전후 비교:
+실제 코드는 17장 참고. 분리 전후 비교:
 
 | 구분              | Before (Service에 전부)    | After (Repository 분리) |
 |-----------------|-------------------------|-----------------------|
@@ -4421,9 +4268,9 @@ val SEND_DT = field("send_dt", Timestamp::class.java)  // ← 타입을 직접 �
 dsl.select().from(FAXES).where(FAX_SEQ.eq(faxSeq))
 
 // After: 자동 생성 — schema.sql에서 타입 자동 추론
-import com . knet . msa . fax . reactive . jooq . tables . Faxes . FAXES
+import com.knet.msa.fax.reactive.jooq.tables.Faxes.FAXES
 
-        dsl.select().from(FAXES).where(FAXES.FAX_SEQ.eq(faxSeq))
+dsl.select().from(FAXES).where(FAXES.FAX_SEQ.eq(faxSeq))
 //                              ↑ TableField<FaxesRecord, Long> — 타입 보장
 //                                          FAXES.FAX_SEQ.eq("문자열") → 컴파일 에러!
 ```
@@ -4438,7 +4285,7 @@ import com . knet . msa . fax . reactive . jooq . tables . Faxes . FAXES
 
 #### Repository에서 사용
 
-자동 생성된 `FAXES` 상수를 import해서 타입 안전 쿼리를 작성한다 (전체 코드는 4장 참고):
+자동 생성된 `FAXES` 상수를 import해서 타입 안전 쿼리를 작성한다 (전체 코드는 17장 참고):
 
 ```kotlin
 import com.knet.msa.fax.reactive.jooq.tables.Faxes.FAXES  // 자동 생성된 클래스
@@ -5518,7 +5365,7 @@ WebFlux에서는 **WebClient가 유일한 정답**이다.
 
 ---
 
-### FIXME: commons-util로 공통 모듈 추출
+### 부록: commons-util로 공통 모듈 추출
 
 리액티브 모듈이 2개 이상 생기면, 아래 config들을 `commons-util/r2dbc-util`로 추출할 것.
 

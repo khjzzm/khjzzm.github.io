@@ -75,8 +75,3 @@ docker run -d --name lunch-container -p 4463:4463 -v /Users/hyunjinkim/.aws:/roo
 ## Amazon Elastic Container Service
 1. 클러스터 생성 - AWS Fargate(서버리스) 
 2. 태스크 정의
---- 막힘..
-
-
-
-

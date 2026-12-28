@@ -1,6 +1,6 @@
 ---
 layout: post
-title: MSSQL `datetime` 반올림 이슈 대응
+title: MSSQL datetime 반올림 이슈 대응
 tags: [database]
 ---
 

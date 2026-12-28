@@ -183,17 +183,13 @@ sealed class FilterNode {
 `children`이 `FilterNode`이므로 `Condition`도 들어갈 수 있고 `LogicalGroup`도 들어갈 수 있다. 그래서 **중첩이 가능**하다.
 
 ```kotlin
-LogicalGroup(
-    AND, [                          // 루트
-        Condition("status", EQ, "ACTIVE"),       //   잎
-        LogicalGroup(
-            OR, [                       //   가지
-                Condition("type", EQ, "FAX"),        //     잎
-                Condition("type", EQ, "EMAIL")       //     잎
-            ]
-        )
-    ]
-)
+LogicalGroup(AND, [                          // 루트
+    Condition("status", EQ, "ACTIVE"),       //   잎
+    LogicalGroup(OR, [                       //   가지
+        Condition("type", EQ, "FAX"),        //     잎
+        Condition("type", EQ, "EMAIL")       //     잎
+    ])
+])
 ```
 
 ```
@@ -372,12 +368,9 @@ parseValue("123")                     // -> String: "123" (숫자도 문자열 �
 for ((key, value) in params) {
     when {
         key == "$or" -> // parseLogicalGroup() -> LogicalGroup(OR, ...) 생성
-            key == "$and"
-        -> // parseLogicalGroup() -> LogicalGroup(AND, ...) 생성
-            key == "$not"
-        -> // parseLogicalGroup() -> LogicalGroup(NOT, ...) 생성
-            value is Map
-        -> // parseFieldConditions() -> Condition 리스트 생성
+        key == "$and" -> // parseLogicalGroup() -> LogicalGroup(AND, ...) 생성
+        key == "$not" -> // parseLogicalGroup() -> LogicalGroup(NOT, ...) 생성
+        value is Map -> // parseFieldConditions() -> Condition 리스트 생성
         else -> // 단순 값 -> Condition(key, EQ, value)로 간주
     }
 }
@@ -471,8 +464,7 @@ MyBatis는 SQL에 값을 직접 넣지 않고 `#{params.xxx}` 플레이스홀더
 
 ```sql
 -- 파라미터 바인딩:
-WHERE "service_type" =
-#{params.serviceType_0_0}
+WHERE "service_type" = #{params.serviceType_0_0}
 -- params Map에 { "serviceType_0_0": "FAX" } 저장
 ```
 

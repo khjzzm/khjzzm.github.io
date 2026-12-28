@@ -26,19 +26,18 @@ password : postgres
 
 ### 조인 개요 및 조인 시  데이터 집합 레벨의 변화 이해 - 01
 - 관계형 DB에서 가장 기본이자 중요한 기능
-- 두개 이상의 테이블을 서로 연결하여 데이터를 서로 연결하여 데이터를 추출
+- 두개 이상의 테이블을 서로 연결하여 데이터를 추출
 - 관계형 DB에서는 조인을 통해 서로 다른 테이블간의 정보를 원하는 대로 가져올 수 있음.
 
 
 **조인 시 데이터 집합 레벨의 변화**   
-일:M 조인 시 결과 집합은 M집합의 레벨을 그대로 유지
+1:M 조인 시 결과 집합은 M집합의 레벨을 그대로 유지
 
 ### 조인 시 데이터 집합 레벨의 변화 이해 - 02
 - 1:1 -> 1
 - 1:M -> M
 - M:N -> 추후 
 
-### 조인실습 01
 ### 조인실습 02
 ~~~
 -- 부서명 SALES와 RESEARCH 소속 직원별로 과거부터 현재까지 모든 급여를 취합한 평균 급여
@@ -57,11 +56,6 @@ from temp_01
 group by empno; 
 ~~~
 
-### 데이터 연결 관계 이해
-### 조인실습 03
-### 조인실습 03
-### Inner 조인, Left/Right Outer 조인, Full Outer 조인의 이해
-### Outer 조인 실습 01
 ### Outer 조인 실습 02
 ~~~
 select a.customer_id, a.contact_name, coalesce(b.order_id, 0) as order_id, b.order_date
@@ -75,7 +69,6 @@ where a.city = 'Madrid';
 5,6 **left join** 안적어주면 inner join 으로 바뀜.  
 coalesce(a, b, ..., n) a, b... 가 null이면 n로 대체 한다.
 
-### Full Outer 조인 실습
 ### Non Equi 조인과 Cross 조인의 이해
 - Equi 조인 : 조인 시 연결하는 키값이 서로 같은 경우(즉=로 연결)
 - Non Equi 조인 : 키 값으로 연결시 = 이 아닌 다른 연산자(between, >, >=, <, <=)를 사용하는 조인
@@ -99,8 +92,8 @@ from hr.dept a
 ### Date, Timestamp, Interval 타입 개요 및 형변환과 포맷팅 이해
 - Date 일자로서 년,월,일 정보를 가짐. YYYY-MM-DD
 - Timestamp 일자를 시간 정보만 가짐.  YYYY-MM-DD HH24:MI:SS
-- Time 오직 시간 정조만 가짐. HH24:MI:SS
-- Interval N days HH24:MI_SS
+- Time 오직 시간 정보만 가짐. HH24:MI:SS
+- Interval N days HH24:MI:SS
 
 1. to_xxx('변환할 문자열', 포맷팅) 
 2. to_char('Data 컬럼', 문자열의 년,월,일 출력 포맷팅)
@@ -129,9 +122,6 @@ select a.*
 from hr.emp a;
 ~~~
 
-### 날짜와 시간 연산 - Interval의 활용 이해와 실습
-### date_trunc 함수 활용 실습
-
 ## Group by 와 집계 함수(Aggregate Function)
 ### Group By의 이해
 - Group by 절에 기술된 컬럼 값(또는 가공 컬럼값)으로 그룹화 된 집계(Aggregation)함수와 함께 사용되어 그룹화된 집계 정보를 제공
@@ -147,7 +137,6 @@ having <condition>
 order by <coulumn(s)>
 ~~~
 
-### Group By 실습 - 01
 ### 집계 함수(Aggregate Function)과 count(distinct)의 이해
 - Count
 - Sum
@@ -159,10 +148,6 @@ order by <coulumn(s)>
 Min, Max 함수의 경우 숫자값 뿐만 아니라 문자열, 날짜/시간형도 가능   
 Count(distinct)
 
-
-### 집계 함수와 count(distinct) 
-### 집계 함수와 count(distinct) 실습
-### Group By 절에 가공 컬럼 및 case when 적용 실습
 
 ### Group By와 집계 함수의 case when을 이용한 피봇팅 이해
 **Pivoting**
@@ -283,8 +268,6 @@ order by year, month, day
 ;
 ~~~
 
-### Group By Cube 실습
-
 ## Analytic SQL - 개요와 순위 Analytic
 ### Analytic SQL 개요
 - 순위/비율 함수
@@ -315,9 +298,6 @@ OVER (
 1. rank 공동 순위가 있을 경우 다음 순위는 공동 순위 개수만큼 밀려서 정함 (1,2,2,4 or 1,2,2,2,5)
 2. dense_rank 공동 순위가 있더라도 다음 순위는 바로 이어서 정함 (1,2,2,3 or 1,2,2,2,3)
 3. row_number 공동 순위가 있더라도 반드시 unique한 순위를 정함 (1,2,3,4,5)
-
-### 순위 Analytic SQL 실습 - 01
-### 순위 Analytic SQL 실습 - 02
 
 ### 순위 Analytic SQL에서 Null 처리하기
 ~~~
@@ -354,17 +334,11 @@ from hr.emp a;
 
 ## Analytic SQL - 집계(Aggregate) Analytic과 Window 상세
 ### 집계(Aggregate) Analytic SQL 개요와 Sum Analytic SQL의 이해
-sum(), max(), min(), avg(), acount()와 같은 집계함수를 window를 이용하여 로우 레벨로 자유 자재로 집계할 수 있는 기능제공
+sum(), max(), min(), avg(), count()와 같은 집계함수를 window를 이용하여 로우 레벨로 자유 자재로 집계할 수 있는 기능제공
 
-- 집계(aggreagate)계열 analytic 함수는 order by 절이 있을 경우 window 절은 기본적으로 range unbounded preceding and current row
+- 집계(aggregate)계열 analytic 함수는 order by 절이 있을 경우 window 절은 기본적으로 range unbounded preceding and current row
 - 만약 order by 절이 없다면 window는 해당 partition 의 모든 row를 대상
 - 만약 partition 절도 없다면 window는 전체 데이터의 row를 대상
-
-### max, min, avg, count Analytic SQL 이해
-
-### 집계(Aggregate) Analytic SQL 실습 - 01
-### 집계(Aggregate) Analytic SQL 실습 - 02
-### 집계(Aggregate) Analytic SQL 실습 - 04
 
 ### 다양한 window 절의 이해 - 01
 ~~~
@@ -384,18 +358,18 @@ windowing_clause =
   - Window의 개별 row를 정의함. Rows는 물리적인 row를, Range는 논리적인 row를 의미. Order by 절이 없으면 해당 구문은 기술할 수 없음.
 
 - BETWEEN ... AND
-  - Window의 시작과 종료 지점을 기술. Between 다음이 시작 지점, ANd 다음이 종료 지점
+  - Window의 시작과 종료 지점을 기술. Between 다음이 시작 지점, AND 다음이 종료 지점
   - Between이 없다면 Row , Range 다음이 시작점, (기본 설정으로) 현재 Row(Current row)가 종료점으로 설정.
 
 - UNBOUNDED PRECEDING 
-  - Window의 시작이 Partition의 첫번쨰 row부터 시작함을 기술. Window의 종료점으로는 사용될 수 없음.
+  - Window의 시작이 Partition의 첫번째 row부터 시작함을 기술. Window의 종료점으로는 사용될 수 없음.
 
 - UNBOUNDED FOLLOWING
   - Window의 종료가 Partition의 마지막 row에서 종료됨을 기술. Window의 시작점으로는 사용될 수 없음.
 
 - CURRENT ROW
   - Window의 시작점 또는 종료점으로 사용될 수 있으나, 보통은 종료점으로 사용.
-  - 시작점으로 사용시 window의 종료가 현재 row에서 종료됨을 기술
+  - 종료점으로 사용시 window의 종료가 현재 row에서 종료됨을 기술
   - 시작점으로 사용시 window의 시작이 현재 row에서 시작됨을 기술
 
 ### 다양한 window 절의 이해 - 02
@@ -411,13 +385,11 @@ from temp_01
 5일 평균 - 4  
 20일 평균 - 19  
 
-### 이동평균 Analytic SQL 실습
-### 집계 Analytic SQL에서 불연속 일자 데이터 처리 시 유의 사항
 ### window절에 range 사용 시 유의 사항.
 - range는 논리적인 row 위치를 지정하므로 보통은 숫자값과 interval값으로 window의 크기를 설정함.
-- 또한 range는 rows와 동일한 window크기 systax도 사용 가능함
-- 집계계열 analytic 함수는 order by절이 있을 경우 window 절은 기본적으로 range between unbounded precding and current row임.
-- 하지만 range를 적용할 경우는 order by에서 동일 값이 있을 경우 current row를 자신의 row가 아닌 동일 값이 있는 전체 row를 동일 그룹으로 간주하여 집계 analytic을 적용하므로 rows를 명시적으오 사용하는 경우와 값이 달라질 수 있음
+- 또한 range는 rows와 동일한 window크기 syntax도 사용 가능함
+- 집계계열 analytic 함수는 order by절이 있을 경우 window 절은 기본적으로 range between unbounded preceding and current row임.
+- 하지만 range를 적용할 경우는 order by에서 동일 값이 있을 경우 current row를 자신의 row가 아닌 동일 값이 있는 전체 row를 동일 그룹으로 간주하여 집계 analytic을 적용하므로 rows를 명시적으로 사용하는 경우와 값이 달라질 수 있음
 
 ~~~
 select empno, deptno, sal
@@ -439,12 +411,10 @@ from hr.emp;
 - LEAD는 현재 행보다 다음 행의 값을 가져옴
 - LAG()/LEAD() 함수내의 인자로 아래 3개 인자를 입력받음.
   - expr : 적용할 컬럼명
-  - offset : 값을 가져올 행의 위치 offest값. 기본값은 1임
-  - default : 행의 위치 offset으로 Null 값일 때 대체할 값. 기본값음 Null 임.
+  - offset : 값을 가져올 행의 위치 offset값. 기본값은 1임
+  - default : 행의 위치 offset으로 Null 값일 때 대체할 값. 기본값은 Null 임.
 - partition by는 생략 가능하지만, order by는 반드시 필요함.
 - window 절은 사용되지 않습니다.
-
-### lead와 lag Analytic SQL 실습
 
 ### first_value와 last_value Analytic SQL 이해
 window에서 order by 로 기술된 순으로 가장 첫번째/가장 마지막에 위치한 데이터를 가져옴.
@@ -453,13 +423,8 @@ window에서 order by 로 기술된 순으로 가장 첫번째/가장 마지막�
 - partition by는 생략 가능하지만, order by 는 반드시 필요함.
 - window 절은 생략 가능합니다. 생략 시 range between unbounded preceding and current row
 
-### first_value와 last_value Analytic SQL 실습
-
 
 ### 순위 함수 cume_dist, percent_rank, ntile 이해
 - cume_dist() 분위수를 파티션내의 건수로 적용하고 0~1 사이 값으로 변환 파티션 내에서 자신을 포함한 이전 로우수/파티션 내의 로우 건수로 계산
 - percent_rank() Rank()를 0~1 사이 값으로 정규화 시킴 (파티션 내의 rank()-1)/(파티션 내의 로우 건수-1)
 - ntile() 지정된 숫자만큼의 분위를 정하여 그룹핑하는데 적용
-
-### 순위 함수 cume_dist, percent_rank, ntile 실습
-### 역분위 함수 percentile_disc와 percentile_cont 이해와 실습

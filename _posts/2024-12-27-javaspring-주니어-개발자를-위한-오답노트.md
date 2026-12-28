@@ -4,54 +4,54 @@ title: Java/Spring 주니어 개발자를 위한 오답노트
 tags: [java, spring]
 ---
 
-순차 지향 프로그래밍과 절차 지향 프로그래밍의 차으를 설명하실 수 있나요?
+순차 지향 프로그래밍과 절차 지향 프로그래밍의 차이를 설명하실 수 있나요?
 
 - 순차 지향 프로그래밍 Sequential oriented programming
 - 절차 지향 프로그래밍 Procedure oriented programming
 
-Procedure "In different programming languages, a subroutine may be called a routine, subprogram, function, method oor procedure"
+Procedure "In different programming languages, a subroutine may be called a routine, subprogram, function, method or procedure"
 
 
 ## 실천 할 수 있는 컨벤션 교정
 
 1. 이름
-- 메소드 이름은 동사로 시작한다
-- 축약어를 대문자로 표현하지 않는다
-  - private String userId
-  - private String restApi
-  - public class ApiClient {}
-- Simple / Light / Base
-  - 유의미한 단어를 사용하세요. 어디에 왜 필요한지를 고민하고 이름을 지으세요
-- Util
-  - Util 이라는 이름하에 모든 static 메소드가 모일겁니다.
+   - 메소드 이름은 동사로 시작한다
+   - 축약어를 대문자로 표현하지 않는다
+     - private String userId
+     - private String restApi
+     - public class ApiClient {}
+   - Simple / Light / Base
+     - 유의미한 단어를 사용하세요. 어디에 왜 필요한지를 고민하고 이름을 지으세요
+   - Util
+     - Util 이라는 이름하에 모든 static 메소드가 모일겁니다.
 
 2. 동사
-- get vs find
-  - get return type이 T 인 경우 (일반적으로 데이터가 없을 시 exception 을 throw 합니다.)
-  - find return type이 Optional<T> 인 경우
-- isExist vs exist
-  - exist를 쓰세요. 동사를 반복하는 거라서 없는 단어입니다.
-- get
-  - get 접두어는 갖고 있는 속성 정보를 제공한다는 의미입니다. 찾아오라는 지시가 아닙니다.
+   - get vs find
+     - get return type이 T 인 경우 (일반적으로 데이터가 없을 시 exception 을 throw 합니다.)
+     - find return type이 `Optional<T>` 인 경우
+   - isExist vs exist
+     - exist를 쓰세요. 동사를 반복하는 거라서 없는 단어입니다.
+   - get
+     - get 접두어는 갖고 있는 속성 정보를 제공한다는 의미입니다. 찾아오라는 지시가 아닙니다.
 
 3. 롬복
-- getter setter 를 남발하지 마세요
-  - 캡슐화를 망치는 주범이다
-  - 사실상 public 멤버변수 입니다
-  - 객체를 수동적이게 만듭니다.
-  - 객체를 능동적이게 만드세요. (TDA 원칙 - Tell don`t ask. 디미터 법칙)
+   - getter setter 를 남발하지 마세요
+     - 캡슐화를 망치는 주범이다
+     - 사실상 public 멤버변수 입니다
+     - 객체를 수동적이게 만듭니다.
+     - 객체를 능동적이게 만드세요. (TDA 원칙 - Tell don't ask. 디미터 법칙)
 
 4. 가독성
-- Collection.Map 을 남발하지마세요.
-  - 가급적이면 일급 클래스로 만들고 사용하더라도 지정된 { scope } 빡을 넘다들지 마세요.
+   - Collection.Map 을 남발하지마세요.
+     - 가급적이면 일급 클래스로 만들고 사용하더라도 지정된 { scope } 밖을 넘나들지 마세요.
   
 5. 관습
-- start end
-  - range 는 [start,end] 시작은 포함해주고, 끝은 제외한다.
-    ~~~java
-    for (int i = 0; i < temp.length; i++){
-    }
-    ~~~
+   - start end
+     - range 는 [start,end] 시작은 포함해주고, 끝은 제외한다.
+       ~~~java
+       for (int i = 0; i < temp.length; i++){
+       }
+       ~~~
     
 
 더 알아볼 만한 주제
@@ -64,47 +64,47 @@ Procedure "In different programming languages, a subroutine may be called a rout
 
 ## 객체 지향적인 코드 짜기 (1) : 객체의 종류, 행동
 
-### 객체의 정류
+### 객체의 종류
 
 1. VO
-- 번역 : VO는 불변해야 하며, 이는 동일하게 생성된 두 VO는 영원히 동일한 상태임을 유지되어야 한다는 것을 의미합니다. 또한 VO는 잘못된 상태로는 만들어 질 수 없습니다. 따라서 인스턴스화 된 VO는 **항상 유효**하므로 버그를 줄이는데에도 유용합니다.
-- 번외. 생성자는 가급적 두개의 역할만 해야합니다
-  - 값을 검증합니다.
-  - 값을 할당합니다.
+   - 번역 : VO는 불변해야 하며, 이는 동일하게 생성된 두 VO는 영원히 동일한 상태임을 유지되어야 한다는 것을 의미합니다. 또한 VO는 잘못된 상태로는 만들어 질 수 없습니다. 따라서 인스턴스화 된 VO는 **항상 유효**하므로 버그를 줄이는데에도 유용합니다.
+   - 번외. 생성자는 가급적 두개의 역할만 해야합니다
+     - 값을 검증합니다.
+     - 값을 할당합니다.
 
-  ~~~java
-  class UserInfo {
-    private final long id;
-    private final long username;
-    private final long email;
+     ~~~java
+     class UserInfo {
+       private final long id;
+       private final long username;
+       private final long email;
     
-    public UserInfo(long id, String userName, String email){
-    assert id > 0;
-    assert StringUtils.isNotEmpty(userName);
-    assert EmailValidator.isValid(email);
+       public UserInfo(long id, String userName, String email){
+       assert id > 0;
+       assert StringUtils.isNotEmpty(userName);
+       assert EmailValidator.isValid(email);
   
-    this.id = id;
-    ...
-  }
-  ~~~
+       this.id = id;
+       ...
+     }
+     ~~~
   
 2. DTO
-- an object that carries data between processes
-- DTO는 상태를 보호하지 않으며 모든 속성을 노출하므로 획득자와 설정자가 필요 없다. 이는 public 속성으로 충분하다는 뜩이다.
+   - an object that carries data between processes
+   - DTO는 상태를 보호하지 않으며 모든 속성을 노출하므로 획득자와 설정자가 필요 없다. 이는 public 속성으로 충분하다는 뜻이다.
 
 3. Entity
-- 유일한 식별자가 있고,
-- 수명 주기가 있으며,
-- 쓰기 모델 저장소에 저장함으로써 지속성을 가지며 나중에 저장소에 불러올 수 있고,
-- 명명한 생성자와 명령 메서드를 사용해 인스턴스를 만들거나 그 상태를 조작하는 방법을 사용자에게 제공하며,
-- ~~인스턴스를 만들거나 변경할 때 도메인 이벤트를 만들어 낸다.~~
+   - 유일한 식별자가 있고,
+   - 수명 주기가 있으며,
+   - 쓰기 모델 저장소에 저장함으로써 지속성을 가지며 나중에 저장소에 불러올 수 있고,
+   - 명명한 생성자와 명령 메서드를 사용해 인스턴스를 만들거나 그 상태를 조작하는 방법을 사용자에게 제공하며,
+   - ~~인스턴스를 만들거나 변경할 때 도메인 이벤트를 만들어 낸다.~~
 
 4. PO(Persistent Object)
-- Entity 와 DB Entity 는 다르다는 말을 합니다. JPA 의 Entity 는 흔히 말하는 DB Entity 에 해당한다 보시면 되십니다. 그리고 개인적으로 DB Entity 라는 용어보다는 PO 라고 부르는게 더 맞다고 생각합니다.
+   - Entity 와 DB Entity 는 다르다는 말을 합니다. JPA 의 Entity 는 흔히 말하는 DB Entity 에 해당한다 보시면 되십니다. 그리고 개인적으로 DB Entity 라는 용어보다는 PO 라고 부르는게 더 맞다고 생각합니다.
 
 **객체를 만들 때의 고민**
 객체의 종류에는 3종류만 있는 것이 아니며, 완벽한 분류는 어렵습니다. VO 이면서 Entity 일 수 있으며, DTO 이면서 PO 일 수도 있고 셋 다 아닐 수도 있다.
-사실 분류보다 어딴 갑을 불변으로 만들 것인가? 어떤 인터페이스를 노출할 것인가?
+사실 분류보다 어떤 값을 불변으로 만들 것인가? 어떤 인터페이스를 노출할 것인가?
 
 번외로 DAO(Data Access Object), BO(Business Object), SO(Service Object) 
 
@@ -136,12 +136,12 @@ class Car{
 struct 와 class 는 다릅니다.
 
 **duck typing**
-행동이 같다면 같은 클래스로 부르겠다. 덕타이핑 이라는 용어는 다음과 같이 표현될 수 있는 덕 테스트에서 유래했댜. 만약 어떤 새가 오리처럼 걷고, 헤엄치고, 꽥꽥거리는 소리를 낸다면 나는 그 새를 오리라고 부를 것이다.
+행동이 같다면 같은 클래스로 부르겠다. 덕타이핑 이라는 용어는 다음과 같이 표현될 수 있는 덕 테스트에서 유래했다. 만약 어떤 새가 오리처럼 걷고, 헤엄치고, 꽥꽥거리는 소리를 낸다면 나는 그 새를 오리라고 부를 것이다.
 
 ### 순환 참조
 순환 참조, 양방향 참조를 만들지 마세요.
 - 순환참조를 넘어 순환 의존성 자체가 결합도를 높이는 원인이 됩니다.
-- 순환참조 떄문에 Serialize가 불가해집니다.
+- 순환참조 때문에 Serialize가 불가해집니다.
 - 간접 참조로 해결하자. 차라리 Id로 필요할 때마다 찾아오는게 낫습니다.
 
 
@@ -149,7 +149,7 @@ struct 와 class 는 다릅니다.
 
 ### SOLID
 - 단일 책임 원칙
-- 계방-폐쇄 원칙
+- 개방-폐쇄 원칙
 - 리스코프 치환 원칙
 - 인터페이스 분리 원칙
 - 의존성 역전 원칙
@@ -169,14 +169,14 @@ struct 와 class 는 다릅니다.
 
 - 의존성 역전 원칙
   - 첫째, 상위 모듈은 하위 모듈에 의존해서는 안된다. 상위 모듈과 하위 모듈 모두 추상화에 의존해야 한다.
-  - 둘째, 추상화는 세분 사항에 의존해서는 안된다. 세부사항이 추상화에 의존해야 한다.
+  - 둘째, 추상화는 세부 사항에 의존해서는 안된다. 세부사항이 추상화에 의존해야 한다.
   - **화살표의 방향을 반대로 바꾸는 테크닉**
 
 - 의존성 주입 != 의존성 역전
 - 의존성 주입의 대표 도구 = 스프링
 - Dependency Injection 이 dependency inversion 을 만들 수 없다.
 - 무조건 추상화하라는 의미는 아님, 추상화는 좋은 방법론이긴 하지만 개발하는 데 비용을 증가시키는 경향이 있다.
-- 생성자 의존성 주입이 7개 이상 넘어거가너 파라미너 의존성 주입이 4개 이상 넘어간다면 클래스 문할이나 메소드 분할을 고려해야 한다는 신호이다.
+- 생성자 의존성 주입이 7개 이상 넘어가거나 파라미터 의존성 주입이 4개 이상 넘어간다면 클래스 분할이나 메소드 분할을 고려해야 한다는 신호이다.
 - 스프링이 Inversion of Control Container 라는 말을 많이합니다. 그래서 Dependency Inversion 를 제공한다 생각 하는 사람도 있습니다. 아닙니다.
 
 
@@ -197,7 +197,7 @@ struct 와 class 는 다릅니다.
 
 ## 기타
 
-- TDD, DDD, FP 모두 가르키는 것은 잘 설계된 OOP. 그렇다고 DDD TDD FP 등을 공부하지 말라는 것은 아니다. 잘 설계된 OOP를 얻기 위해 공부할 가치가 있다.
+- TDD, DDD, FP 모두 가리키는 것은 잘 설계된 OOP. 그렇다고 DDD TDD FP 등을 공부하지 말라는 것은 아니다. 잘 설계된 OOP를 얻기 위해 공부할 가치가 있다.
 
 - DDD Domain 이라는 객체 모델을 어떻게 하면 잘 정의할 수 있는가? 에 대한 이야기. * 맨 마지막 Development 가 아니라 Design 이라는 점은 다시 한번 상기 해볼 만하다.
 
@@ -207,7 +207,7 @@ struct 와 class 는 다릅니다.
 - 객체지향 생활 체조 9가지 원칙 (오늘날 더 나은 소프트웨어를 향한 9단계)
   - 한 메서드에 오직 한 단계의 들여쓰기(indent)만 한다.
   - else 예약어를 쓰지 않는다.
-  - 모든 원시값과 문자열을 포함한다.
+  - 모든 원시값과 문자열을 포장한다.
   - 한 줄에 점을 하나만 찍는다.
   - 줄여쓰지 않는다.(축약금지)
   - 모든 엔티티를 작게 유지한다.
@@ -232,12 +232,12 @@ struct 와 class 는 다릅니다.
 - Smart UI (스마트 컨트롤러를 피하세요)
   - 백엔드에서 UI란 Controller
   - 절대 똑똑한 Controller 가 아님
-  - Controller 는 어떤 서비를 실행할지 선택하는 정도의 역할
+  - Controller 는 어떤 서비스를 실행할지 선택하는 정도의 역할
 
-- Relaxed layerd system
+- Relaxed layered system
   - 한 계층의 구성요소가 바로 아래 있는 계층만 접근할 수 있는게 아니라 하위 모든 계층에 접근을 허용한다. (안티패턴)
 
-- Layerd system at DDD
+- Layered system at DDD
   - 계층화의 가치는 각 계층에서 컴퓨터 프로그램의 특정 측면만을 전문적으로 다룬다는 데 있다.
   - 소프트웨어가 수행할 작업을 정의하고 표현력있는 도메인 객체가 문제를 해결하게 하는 레이어, 다른 시스템의 응용 계층과 상호작용하는 데 필요한 것들. **이 계층은 최대한 얇게 유지되어야한다.**
   업무 규칙이나 지식이 포함되지 않아야한다. **오직 작업을 조정하고 아래에 위치한 계층에 도메인 객체의 협력자에게 작업을 위임한다.**
@@ -245,7 +245,7 @@ struct 와 class 는 다릅니다.
 - Transaction script
   - 서비스 컴포넌트에 모든 업무규칙과 지식들이 들어가 있으면 수동적인 도메인, 뚱뚱한 계층, 전혀 객체 지향적이지 않음.
   - 사실상 서비스는 트랜잭션을 실행하는 스크립트 역할을 하게 될 뿐임
-  - **비즈니스 로직을 제발 도메인이 들고있게 해주세요**asd
+  - **비즈니스 로직을 제발 도메인이 들고있게 해주세요**
   - 비즈니스 로직과 Repository가 결합되어 있기 때문에 테스트코드 작성에 대한 불편함
   - 도메인의 개념 가운데 객체로는 모델에 어울리지 않는 것이 있다. 필요한 도메인 기능을 ENTITY나 VALUE에서 억지로 맡게 하면 모델에 기반을 둔 객체의 정의가 왜곡되거나 또는 무의미하고 인위적으로 객체가 추가 될 것이다.
     - 새로운 객체를 만들면 그만이다.
@@ -266,7 +266,7 @@ struct 와 class 는 다릅니다.
 - 서비스는 DDD에서 가져온 개념이고, 비즈니스 서비스의 Facade 이다
 - DDD 에서 정의된 서비스를 지칭하는 어노테이션, "캡슐화된 상태 없이 모델에서 독립적으로 제공되는 인터페이스로 제공되는 작업"
 - 자신의 본거지를 ENTITY나 VALUE OBJECT에서 찾지 못하는 중요한 도메인 연산이 있다. 이들 중 일부는 본질적으로 사물이 아닌 활동(activity)이나 행동(action) 인데, 우리의 모델링 패러다임이 객체이므로 그러한 연산도 객체와 잘 어울리게끔 노력해야한다.
-- 이따금 서비스는 특정 연산을 수행하는 것 이상의 의미는 모델 객체로 가장해서 나타나기도 한다. 이같은 행위자(doer)는 **이름 끝에 "Manager"와 같은 것이 붙는다.**(중략) 서비스라는 이름은 다른 객체와의 관계를 강조한다.. SERVICE는 주로 활동으로 이름을 짓는다.
+- 이따금 서비스는 특정 연산을 수행하는 것 이상의 의미는 모델 객체로 가장해서 나타나기도 한다. 이같은 행위자(doer)는 **이름 끝에 "Manager"와 같은 것이 붙는다.**(중략) 서비스라는 이름은 다른 객체와의 관계를 강조한다. SERVICE는 주로 활동으로 이름을 짓는다.
 - 오늘날 흔히 하는 실수는 행위를 적절한 객체로 다듬는 것을 너무나도 쉽게 포기해서 점점 절차적으로 프로그래밍에 빠지는 것이다.
 - 애플리케이션 서비스와 도메인 서비스
   - 애플리케이션 서비스 : 스프링한정) 스프링의 서비스 컴포넌트에 종속되는 서비스
@@ -287,15 +287,15 @@ struct 와 class 는 다릅니다.
   - 기본키만으로는 연결된 엔티티가 무엇인지 알 수 없기 때문.
   - 기본키가 없다면, 연관 관계를 이야기하기 전에 그냥 잘못된 엔티티이기 때문.
 - 외래키 = 연관관계의 주인 = Owner of the relation
-- 외래키를 들고있다 = Owner 를 들고 있다 = Owing side
+- 외래키를 들고있다 = Owner 를 들고 있다 = Owning side
 - Optimistic lock vs Pessimistic lock
 
 - Controller, Service, Repository 가 무조건 postfix 로 들어가는 것을 싫어하는 사람도 존재한다.
 - Repository 대신 Reader / Writer **(CQRS)**
 - 스프링 컴포넌트에 있는 AOP annotation은 스프링 프록시를 거칠 수 있을 때만 가능 합니다. (self-invocation)
-- List<Interface>를 의존성 주입 받으면 빈으로 만들어진 서브 클래스들이 모두 주입됩니다.
+- `List<Interface>`를 의존성 주입 받으면 빈으로 만들어진 서브 클래스들이 모두 주입됩니다.
 - LocalRepository (FAKE)
-  - 어떤 조직이나 회사에선 아예 로컬,테스트 환경에서 사용하기 위한 Repository 레이어의 Concreate class를 전부 In memory 로직으로 구현해두기도 함.
+  - 어떤 조직이나 회사에선 아예 로컬,테스트 환경에서 사용하기 위한 Repository 레이어의 Concrete class를 전부 In memory 로직으로 구현해두기도 함.
 
 
 ## 테스트를 해야 하는 이유와 테스트의 분류
@@ -308,9 +308,9 @@ Q. 레거시 코드란 무엇일까요?
 
 ### 테스트의 종류
 - 인수 테스트
-  - 인수검사(acceptance testing)는 정보시스템 검사 중 하나로, 시스템이 실제 운영 환경에서 사용될 준비가 되었는지 최종적으로 확인하는 단계이다. 시스템 거사는 사용자가 평가하고 관리자가 점검한다.
+  - 인수검사(acceptance testing)는 정보시스템 검사 중 하나로, 시스템이 실제 운영 환경에서 사용될 준비가 되었는지 최종적으로 확인하는 단계이다. 시스템 검사는 사용자가 평가하고 관리자가 점검한다.
 - 자동테스트
-  - 소프트웨어를 이용하여 자동하된 테스트를 의미한다.
+  - 소프트웨어를 이용하여 자동화된 테스트를 의미한다.
 
 ### 테스트의 3분류
 1. E2E (5%) - API 테스트
@@ -354,7 +354,7 @@ Q. 레거시 코드란 무엇일까요?
 1. SUT (System under test)
    - 테스트 하려는 대상
 
-2. TDD 태스트 주도 개발
+2. TDD 테스트 주도 개발
    - 깨지는 테스트를 먼저 작성한다. RED
    - 깨지는 테스트를 성공 시킨다. GREEN
    - 리팩토링한다. BLUE
@@ -418,11 +418,11 @@ Q. 레거시 코드란 무엇일까요?
    - 메소드 지향의 테스트를 하려해서 생기는 문제, 행위에 집중해서 테스트해야함.
 
 2. final 메소드
-   - final 메소드를 sub 해야하는 상황이 생긴다면, 무언가 설계가 잘못된 것이다.
+   - final 메소드를 stub 해야하는 상황이 생긴다면, 무언가 설계가 잘못된 것이다.
    - final 메소드에 걸린 의존성을 약하게 하는 방법을 생각해봐야 한다.
 
 3. DRY < DAMP
-   - DRY(건조한) Don`t Repeat Yourself (반복하지 않기)
+   - DRY(건조한) Don't Repeat Yourself (반복하지 않기)
    - DAMP (습한) Descriptive And Meaningful Phrase (서술적이고 의미 있는 문구)
 
 4. 논리
@@ -437,7 +437,6 @@ Q. 레거시 코드란 무엇일까요?
 
 2. 이벤트 기록
    - 테스트 위한 getter 생성이 남발된다 싶을 때 적용할 수 있는 기법
-   - 
 
 
 ## 네트워크 용어 정리 (1) : DNS, LB, FQDN 등
@@ -451,10 +450,10 @@ Q. 레거시 코드란 무엇일까요?
 
 - VIP (대표아이피)
   - A virtual IP address (VIP or VIPA) is an IP address that does not correspond to a physical network interface
-  - VIP 는 로드밸런싱 역활도 한다
+  - VIP 는 로드밸런싱 역할도 한다
 
 - LB
-  - 로드 밸런싱은 컴퓨터 네트워크 기술의 징종으로 둘 혹은 셋이상의 중앙처리장치 혹은 저장장치와 같은 컴퓨터 자원들에게 작업을 나누는 것을 의미한다.
+  - 로드 밸런싱은 컴퓨터 네트워크 기술의 일종으로 둘 혹은 셋이상의 중앙처리장치 혹은 저장장치와 같은 컴퓨터 자원들에게 작업을 나누는 것을 의미한다.
   - LB-라운드 로빈 ; 서버에 들어온 순서대로 부하를 분배하는 방식
     - from. Round-robin "The term dates from the 17th-century French Rond ruban (사발통문)
   - LB-알고리즘
@@ -471,7 +470,7 @@ Q. 레거시 코드란 무엇일까요?
   - 위 내용 까지 로드밸런싱들을 모두 L4 로드밸런싱이라고 한다
 
 - L7 로드밸런싱
-  - URI, Paylaod, Http Header, Cookie 기반으로 로드 밸런싱
+  - URI, Payload, Http Header, Cookie 기반으로 로드 밸런싱
 
 - FQDN
   - A fully qualified domain name
@@ -485,7 +484,7 @@ Q. 레거시 코드란 무엇일까요?
   - 접근 제어 목록(access control list) 또는 액세스 제어 목록은 개체나 개체 속성에 적용되어 있는 허가 목록을 말한다.
 
 - Proxy
-  - 프록시 서버는 클라이언트가 자신을 통해서 다른 네트워크 서비스에 간접적으로 접속할 수 있게 해 주는 컴퓨터 시스템이나 응용 프로그램을 가르킨다.
+  - 프록시 서버는 클라이언트가 자신을 통해서 다른 네트워크 서비스에 간접적으로 접속할 수 있게 해 주는 컴퓨터 시스템이나 응용 프로그램을 가리킨다.
   - cache
   - access control
   - 보안
@@ -497,7 +496,7 @@ Q. 레거시 코드란 무엇일까요?
 ## 인프라 용어 정리 : XaaS, 컨테이너 등
 
 XaaS (X as a Service)
-- IaaS (아마존 EC2, 구글 컴퓨트 엔진, 마이크로소프트 애저o)
+- IaaS (아마존 EC2, 구글 컴퓨트 엔진, 마이크로소프트 애저)
 - PaaS (구글  colab, 구글 앱엔진)
 - Saas (온라인으로 액세스 가능한 소프트웨어, 구글드라이브, 슬랙, 온디맨드 소프트 웨어)
 
@@ -505,7 +504,7 @@ XaaS (X as a Service)
 - 자체 전산실 서버에 직접 설치해 운영하여 서비스를 전달하는 방식(전통적)
 - On premises (idiom) : inside a building or on the area of land that it is on
 
-온디멘드
+온디맨드
 - 수요가 필요한 즉시 바로 서비스를 전달할 수 있는 방식
 - On demand : at any time that someone wants or needs something
 
@@ -523,14 +522,14 @@ XaaS (X as a Service)
 MSA
  - 마이크로서비스는 애플리케이션을 느슨하게 결합된 서비스의 모임
  - 마이크로서비스의 속성과 관련하여 아직 산업적인 합의는 없으며 공식적인 정의도 없다.
- - 통념적으로 하나의 큰 서비스를 여러 작은 단위의 서비스로 나눠서 배포하는 방
+ - 통념적으로 하나의 큰 서비스를 여러 작은 단위의 서비스로 나눠서 배포하는 방식
 
 HA (High Availability)
  - 고가용성이란 '가용성이 높다'는 뜻으로서, "절대 고장 나지 않음"을 의미한다
  - 99.999% five nines 5.26분(365일 중 다운타임) > 매우 높은 수준, 고품질 데이터센터에서 목표로함
 
 이중화
-- 다중화(redundancy)는 시스템의 일부에 어떠한 장ㅇ가 발생했을 경우에 대비하여, 장애 발생 다음에도 시스템 전체의 기능을 계속 유지하도록 예비 장치를 평상시부터 백업으로서 배치해 운영하는 일이다.
+- 다중화(redundancy)는 시스템의 일부에 어떠한 장애가 발생했을 경우에 대비하여, 장애 발생 다음에도 시스템 전체의 기능을 계속 유지하도록 예비 장치를 평상시부터 백업으로서 배치해 운영하는 일이다.
 - Active-Standby 같은 시스템을 띄우되 하나는 사용하지 않고 예비로 남겨두는 방식
 - Active-Active 시스템 둘다 사용하는 방식이다. 큰 맥락에서는 Master-Slave(Primary-Secondary) 방식이 여기에 해당되긴 한다.
 
@@ -538,7 +537,7 @@ Provisioning
 - 프로비저닝은 사용자의 요구에 맞게 시스템 자원을 할당, 배치, 배포해 두었다가 필요 시 시스템을 즉시 사용할 수 있는 상태로 미리 준비해 두는 것을 말한다.
 
 DR
-- 재난 복구 계획(disaster recover plan, DRP)는 자연재해나 인위적인 쟇가 일어나면 특정 단체에 중요한 기술 인프라를 복구하거나 지속할 목적으로 준비하는데 대 대한 과정, 정챋, 절차를 가리킨다.
+- 재난 복구 계획(disaster recovery plan, DRP)는 자연재해나 인위적인 재해가 일어나면 특정 단체에 중요한 기술 인프라를 복구하거나 지속할 목적으로 준비하는 데 대한 과정, 정책, 절차를 가리킨다.
 
 Failover
 - 장애 극복 기능은 컴퓨터 서버, 시스템, 네트워크 등에서 이상이 생겼을 때 예비 시스템으로 **자동전환**되는 기능이다. 시스템 대체 작동 또는 장애 조치라고도 한다.
@@ -571,10 +570,10 @@ code-oriented, 실질적인 코딩을 통한 방법론이라는 점이다.
 우리는 소프트웨어를 개발하고, 또 다른 사람의 개발을 도와주면서 소프트웨어 개발의 더 나은 방법들을 찾아가고 있다.
 이 작업을 통해 우리는 다음을 가치 있게 여기게 되었다:
 
-공정과 도구보다 개인과 상호작용을
-포괄적인 문서보다 작동하는 소프트웨어를
-계약 협상보다 고객과의 협력을
-계획을 따르기보다 변화에 대응하기를
+- 공정과 도구보다 개인과 상호작용을
+- 포괄적인 문서보다 작동하는 소프트웨어를
+- 계약 협상보다 고객과의 협력을
+- 계획을 따르기보다 변화에 대응하기를
 
 가치 있게 여긴다. 이 말은, 왼쪽에 있는 것들도 가치가 있지만, 우리는 오른쪽에 있는 것들에 더 높은 가치를 둔다는 것이다.
 
@@ -594,7 +593,7 @@ code-oriented, 실질적인 코딩을 통한 방법론이라는 점이다.
 4. 테스트 - 테스트 및 결과가 성능을 결정
 5. 패키지 - 애플리케이션 디플로이 이전 단계
 6. 릴리스 - 변경사항 관리, 릴리스 승인, 릴리스 자동화
-7. 구성 - 인프라스트럭처 구성 및 관리, laC(Infrastructure as Code) 도구
+7. 구성 - 인프라스트럭처 구성 및 관리, IaC(Infrastructure as Code) 도구
 8. 모니터링 - 애플리케이션 성능 모니터링, 최종 사용자 경험.
    위키백과 기여자, "데브옵스," 위키백과, , https://ko.wikipedia.org/w/index.php?title=데브옵스&oldid=32867353 (2022년 6월 25일에 접근).
 
@@ -602,31 +601,31 @@ code-oriented, 실질적인 코딩을 통한 방법론이라는 점이다.
 - Webhook 이벤트가 발생했을 시 API 를 호출하는 Callback API
 - CS 고객문의(Customer Service)
 - 유불 유저불량 서비스의 문제가 아니라 사용자가 잘못 사용하여 생긴 문제일 경우
-- TL;DR too long; didn`t read 
+- TL;DR too long; didn't read 
 - 마일스톤 프로젝트 진행 과정에서 특정할 만한 건이나 표를 말한다
-- ROI 원래는 투자ㄷ비 수익률 (Return on investment) 이지만, 사실상 가성비
-- R&R 역활과 책임 Role and Responsibility
+- ROI 원래는 투자 대비 수익률 (Return on investment) 이지만, 사실상 가성비
+- R&R 역할과 책임 Role and Responsibility
 
 
 ### Rest API
 로이 필딩이 만든 API 를 어떻게 설계할 것인가? 에 대한 논문
 
-1) Uniformb (일관성)
-2) Stateless (무상태성)
-3) Cacheable (캐시 가능)
-4) Self-descriptiveness (인터페이스만 봐도 이해 가능)
-5) Client - Server 구성
-6) 계층형 구조
+1. Uniform (일관성)
+2. Stateless (무상태성)
+3. Cacheable (캐시 가능)
+4. Self-descriptiveness (인터페이스만 봐도 이해 가능)
+5. Client - Server 구성
+6. 계층형 구조
 
 
 ### 인증 vs 인가
 - Authentication (인증) vs Authorization (인가)
 - 이 토큰은 유효한 토큰인가? vs 이 토큰은 이 리소스에 접근 가능한가? 
-- 401 (Unauthorized) vs 403 (Forbbiden)
+- 401 (Unauthorized) vs 403 (Forbidden)
 
 ### 함수형 프로그래밍
 - 자료 처리를 수학적 함수의 계산으로 취급하고, 상태와 가변 데이터를 멀리하는 프로그래밍 패러다임의 하나이다.
-- 부수효과(side-effect)이 없는 Immutable, pure function 을 지향하는 프로그래밍 방식
+- 부수효과(side-effect)가 없는 Immutable, pure function 을 지향하는 프로그래밍 방식
 
 ### 부수효과
 - 함수를 수행할 때 발생할 수 있는 명시적 입출력 값 외 모든 암묵적 입출력
@@ -647,14 +646,14 @@ code-oriented, 실질적인 코딩을 통한 방법론이라는 점이다.
   - 반공변성 슈퍼 타입이 서브 타입 대신 사용될 수 있다.
   - 무공변성 슈퍼 타입과 서브 타입이 아무런 관계도 없다.
 - 리눅스 기본 커맨드
-  -- 일반적으로 커맨드에 옵션을 적을 때
+  - 일반적으로 커맨드에 옵션을 적을 때
   - 한글자 인 경우 -v, -f, -h
-  - 두글자 이상인 경우 --version, -file, --human-readable
+  - 두글자 이상인 경우 --version, --file, --human-readable
 
 ## 메서드는 왜 메서드인가?
 - 메시지
   - 요약하면 메시지는 객체들이 서로 협력하기 위해 사용할 수 있는 유일한 의사소통 수단이다
   - 메시지 전송은 수신자, 메시지 이름, 인자의 순서대로 나열하면 메시지 전송이 된다.
 - 인터페이스
-  - 객체의 인터페이스는 객체가 수신할 수 있는 메세지의 목록으로 구성되며 객체가 어떤 메시지를 수신할 수 있는지가 ㄱㄱ체가 제공하는 인터페이스 모양을 빚는다.
+  - 객체의 인터페이스는 객체가 수신할 수 있는 메세지의 목록으로 구성되며 객체가 어떤 메시지를 수신할 수 있는지가 객체가 제공하는 인터페이스 모양을 빚는다.
   - 인터페이스는 객체가 다른 객체와 협력하기 위한 접점이다.

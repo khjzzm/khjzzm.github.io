@@ -34,10 +34,10 @@ distributionUrl=https\://services.gradle.org/distributions/gradle-9.1.0-all.zip
 #### compile → implementation/api
 
 ```groovy
-# 변경 전
+// 변경 전
 compile 'org.example:library:1.0'
 
-# 변경 후
+// 변경 후
 implementation 'org.example:library:1.0'  // 내부 사용
 api 'org.example:library:1.0'             // 외부 노출
 ```
@@ -45,20 +45,20 @@ api 'org.example:library:1.0'             // 외부 노출
 #### classifier → archiveClassifier
 
 ```groovy
-# 변경 전
+// 변경 전
 classifier = 'sources'
 
-# 변경 후
+// 변경 후
 archiveClassifier = 'sources'
 ```
 
 #### layout.buildDirectory 사용
 
 ```groovy
-# 변경 전
+// 변경 전
 outputDir = file("$buildDir/classes/main")
 
-# 변경 후
+// 변경 후
 outputDir = layout.buildDirectory.dir("classes/main").get().asFile
 ```
 
@@ -451,29 +451,19 @@ public void serialize(T value, JsonGenerator gen, SerializationContext ctxt) {
 
 ```java
 // 변경 전
-root.fieldNames().
-
-forEachRemaining(fieldName ->{
-JsonNode node = root.get(fieldName);
-    if(node instanceof ArrayNode){}
-	if(node instanceof TextNode){}
-	});
+root.fieldNames().forEachRemaining(fieldName -> {
+	JsonNode node = root.get(fieldName);
+	if (node instanceof ArrayNode) {}
+	if (node instanceof TextNode) {}
+});
 
 // 변경 후
-	root.
-
-properties().
-
-forEach(entry ->{
-String fieldName = entry.getKey();
-JsonNode node = entry.getValue();
-    if(node.
-
-isArray()){}
-	if(node.
-
-isTextual()){}
-	});
+root.properties().forEach(entry -> {
+	String fieldName = entry.getKey();
+	JsonNode node = entry.getValue();
+	if (node.isArray()) {}
+	if (node.isTextual()) {}
+});
 ```
 
 ### 기본값 변경

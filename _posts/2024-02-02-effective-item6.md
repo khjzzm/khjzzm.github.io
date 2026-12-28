@@ -7,7 +7,7 @@ tags: [java]
 문자열
 
 - 사실상 동일한 객체라서 매번 새로 만들 필요가 없다.
-- new String("자비")을 사용하지 않고 문자열 리터럴 ("자바")을 사용해 기존에 동일한 문자열을 재사용하는 것이 좋다.
+- new String("자바")을 사용하지 않고 문자열 리터럴 ("자바")을 사용해 기존에 동일한 문자열을 재사용하는 것이 좋다.
 
 정규식, Pattern
 
@@ -58,7 +58,7 @@ public class Deprecation {
 
 - String.matches(String regex)
 - String.split(String regex)
-  - 대안 Pattern.complie(regex).split(str)
+  - 대안 Pattern.compile(regex).split(str)
 - String.replace*(String regex, String replacement)
   - 대안 Pattern.compile(regex).matcher(str).replaceAll(repl)
 

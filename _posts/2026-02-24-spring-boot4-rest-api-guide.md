@@ -465,14 +465,7 @@ JWT 내부(payload)는 이런 구조다:
   "iss": "https://auth.example.com",
   "aud": "my-api",
   "exp": 1740000000,
-  "roles": [
-    "ADMIN",
-    "USER"
-  ]
-  ←
-  권한
-  정보가
-  여기에
+  "roles": ["ADMIN", "USER"]     ← 권한 정보가 여기에
 }
 ```
 
@@ -751,7 +744,6 @@ logging:
 `logback-spring.xml`:
 
 ```xml
-
 <configuration>
     <springProfile name="local">
         <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
@@ -855,7 +847,6 @@ class MdcFilter : OncePerRequestFilter() {
 Logback 패턴에 `%X{traceId}`를 추가하면 로그에 자동 출력된다:
 
 ```xml
-
 <pattern>%d{HH:mm:ss.SSS} [%X{traceId}] %-5level %logger{36} - %msg%n</pattern>
 ```
 

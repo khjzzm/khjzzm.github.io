@@ -137,7 +137,7 @@ downtime/                          # 루트 프로젝트
 | 항목 | 필요 이유 | 설정 방법 |
 |------|-----------|-----------|
 | **Docker** | jOOQ 코드 생성 + 테스트 모두 Testcontainers 사용. Docker 없으면 **빌드 자체가 실패** | Docker Desktop 또는 Rancher Desktop 설치 후 실행 |
-| **Java 25** | Gradle Toolchain이 Java 25을 요구 | JAVA_HOME에 Java 25 설정 |
+| **Java 25** | Gradle Toolchain이 Java 25를 요구 | JAVA_HOME에 Java 25 설정 |
 | **Nexus 인증** | 사내 Maven 레포에서 의존성 다운로드 | `~/.gradle/gradle.properties`에 `NEXUS_USERNAME=xxx`, `NEXUS_PASSWORD=xxx` 추가 |
 | **PostgreSQL** | `bootRun`으로 로컬 실행 시 필요 (빌드/테스트는 Testcontainers로 대체) | PostgreSQL 설치 후 `downtime` DB 생성 |
 | **Node.js** | Nx 버전 관리 사용 시 | `npm install` 실행 (빌드만 할 때는 불필요) |
@@ -1174,7 +1174,7 @@ webTestClient.post().uri("/api/downtimes")
 
 **데이터 미격리:** `@BeforeEach`에서 데이터를 추가만 하고 삭제는 안 한다. `SearchTest`는 매 테스트마다 2건 추가 → 누적. 그래서 `hasSizeGreaterThanOrEqualTo(1)` 같은 **느슨한 검증**을 사용한다. Soft Delete 구조라 `DELETE FROM` 초기화도 까다로움.
 
-**`runBlocking` 패턴:** `suspend fun`을 JUnit에서 호출하려면 코루틴 스코프가 필요하다. ServiceTest에서 `fun `test`(): Unit = runBlocking { ... }` 패턴을 사용. ControllerTest는 `WebTestClient`가 알아서 처리하므로 불필요.
+**`runBlocking` 패턴:** `suspend fun`을 JUnit에서 호출하려면 코루틴 스코프가 필요하다. ServiceTest에서 `` fun `test`(): Unit = runBlocking { ... } `` 패턴을 사용. ControllerTest는 `WebTestClient`가 알아서 처리하므로 불필요.
 
 **`JwtHelper` 직접 사용:** 운영에서는 Auth Server가 토큰을 발급하지만, 테스트에서는 `JwtHelper(objectMapper).generate(session)`으로 직접 JWT를 생성한다. `by lazy`로 최초 사용 시 1번만 초기화.
 

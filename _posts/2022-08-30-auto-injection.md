@@ -116,7 +116,7 @@ void createOrder(){
     orderService.createOrder(1L,"itemA",10000);
 }
 ~~~
-그런데 막상 실행 결과는 NPE(Null Point Exception)이 발생하는데, memberRepository,
+그런데 막상 실행 결과는 NPE(Null Pointer Exception)이 발생하는데, memberRepository,
 discountPolicy 모두 의존관계 주입이 누락되었기 때문이다.
 
 생성자 주입을 사용하면 다음처럼 주입 데이터를 누락 했을 때 컴파일 오류가 발생한다.
@@ -154,6 +154,3 @@ java: variable discountPolicy might not have been initialized
 - 기본으로 생성자 주입을 사용하고, 필수 값이 아닌 경우에는 수정자 주입 방식을 옵션으로 부여하면 된다.
 생성자 주입과 수정자 주입을 동시에 사용할 수 있다.
 - 항상 생성자 주입을 선택해라! 그리고 가끔 옵션이 필요하면 수정자 주입을 선택해라. 필드 주입은 사용하지 않는게 좋다.
-
-## 롬복과 최신 트랜드
-

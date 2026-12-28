@@ -7,7 +7,7 @@ tags: [docker]
 ## 도커 기본 명령어
 run - 컨테이너 실행
 ~~~
-docker run [OPTIONS[ IMAGE:[:TAG|@DEGEST] [COMMAND] [ARG...]
+docker run [OPTIONS] IMAGE[:TAG|@DIGEST] [COMMAND] [ARG...]
 ~~~
 
 1. -d detached mode (백그라운드 모드) 
@@ -173,7 +173,7 @@ docker logs [OPTIONS] CONTAINER
 
 ### images 
 ~~~
-docker images [OPTIONS] [PEPOSITORYP[:TAG]]
+docker images [OPTIONS] [REPOSITORY[:TAG]]
 ~~~
 도커가 다운로드한 이미지 목록을 보는 명령어 입니다. 
 
@@ -189,14 +189,14 @@ docker pull [OPTIONS] NAME[:TAG|@DIGEST]
 
 ### rmi
 ~~~
-docker rmi [OPTIONS] IMAGE [IMEAGE...]
+docker rmi [OPTIONS] IMAGE [IMAGE...]
 ~~~
 이미지를 삭제하는 방법 입니다.    
 컨테이너가 실행중인 이미지는 삭제되지 않습니다.
 
 ------------------------------------------------------------------------------------------------------------------------
 
-### network creat
+### network create
 ~~~
 docker network create [OPTIONS] NETWORK
 ~~~
@@ -252,7 +252,7 @@ mysql을 삭제후에 다시 실행하면 데이터베이스 오류가 발생합
 docker volume list
 ~~~
 
-컨테이너를 실행할 떄 `-v {볼륨이름 || 로컬경로}:{컨테이너 안 경로}` 또는 `--volume={볼륨이름 ||로컬경로}:{컨테이너 안 경로}` 옵션을 부여하여 
+컨테이너를 실행할 때 `-v {볼륨이름 || 로컬경로}:{컨테이너 안 경로}` 또는 `--volume={볼륨이름 ||로컬경로}:{컨테이너 안 경로}` 옵션을 부여하여 
 볼륨을 직접 설정 할 수 있다. mysql 볼륨은 `/var/lib/mysql` 에 마운트 되어야한다.
 
 

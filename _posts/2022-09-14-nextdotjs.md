@@ -12,7 +12,7 @@ tags: [javascript]
 4. 프론트엔드에 필요한 간단한 API 구성
 5. 손쉬운 배포 시스템 Vercel
 
-대체제로는 Gatsby / Remix 등이 있음
+대체재로는 Gatsby / Remix 등이 있음
 
 - Node.js 16.15.1
 - Yarn 1.22.19 `npm install -g yarn`
@@ -39,19 +39,19 @@ npx create-next-app nextjs-blog --use-npm --example "https://github.com/vercel/n
 
 ## Next.js 가 제시하는 3+1 가지 Data Fetching 방법
 
--SSR(Server Side Render) - 서버가 그린다, 그린다 : 데이터를 가져와서 그린다. 서버가 그린다 : 서버가 데이터를 가져와서 그린다. - getServerSideProps
+- SSR(Server Side Render) - 서버가 그린다, 그린다 : 데이터를 가져와서 그린다. 서버가 그린다 : 서버가 데이터를 가져와서 그린다. - getServerSideProps
 
--CSR(Client Side Render) - 클라이언트가 그린다, 그린다 : 데이터를 가져와서 그린다. 클라이언트가 그린다 : 클라이언트가 데이터를 가져와서 그린다. - 따로없음, 기존 리액트랑 동일
+- CSR(Client Side Render) - 클라이언트가 그린다, 그린다 : 데이터를 가져와서 그린다. 클라이언트가 그린다 : 클라이언트가 데이터를 가져와서 그린다. - 따로없음, 기존 리액트랑 동일
 
--SSG(Static-Site Generation) - 정적인 사이트를 생성한다 - 생성한다 : 데이터를 가져와서 그려둔다. - 정적인 사이트를 생성한다: 정적인 사이트를 데이터를 가져와서 그려둔다. - getStaticProps(getStaticPaths)
+- SSG(Static-Site Generation) - 정적인 사이트를 생성한다 - 생성한다 : 데이터를 가져와서 그려둔다. - 정적인 사이트를 생성한다: 정적인 사이트를 데이터를 가져와서 그려둔다. - getStaticProps(getStaticPaths)
 
--ISR(Incremental Static Regeneration) - 증분 정적 사이트를 재생성한다 - 재생성 한다: (특정 주기로) 데이터를 가져와서 다시 그려둔다. - 증분 정적 사이트를 재생성한다: (특정 주기로) 정적인 사이트를 데이터를 가져와서 다시 그려둔다. - getStaticProps _with revalidate_
+- ISR(Incremental Static Regeneration) - 증분 정적 사이트를 재생성한다 - 재생성 한다: (특정 주기로) 데이터를 가져와서 다시 그려둔다. - 증분 정적 사이트를 재생성한다: (특정 주기로) 정적인 사이트를 데이터를 가져와서 다시 그려둔다. - getStaticProps _with revalidate_
 
 ## Pages
 
 pages/index.js => /  
 pages/ssg.js => /ssg  
-pages/products/[slug].js = > /products/\*  
+pages/products/[slug].js => /products/\*  
 (js, jsx, ts, tsx)
 
 Pre-renders 와 SEO 상관관계  
@@ -81,7 +81,7 @@ Next.js 가 제공하는 최적화 Image Component
 
 - Improved Performance
 - Visual Stability(CLS- Cumulative Layout Shift 방지)
-- Faster Page Loads(viewport 진입시 로드 / blue 처리)
+- Faster Page Loads(viewport 진입시 로드 / blur 처리)
 - Asset Flexibility(리사이징)
 
 ## Router
@@ -121,8 +121,8 @@ const {slug} = router.query
    - slug는 배열
 
 optional slug
-pages/cart/[...slug].js = > /cert 로 접근하면 404가 뜬다.  
-pages/cart/[[..slug]].js 해주면 slug가 존재하지 않아도 받는다.
+pages/cart/[...slug].js => /cart 로 접근하면 404가 뜬다.  
+pages/cart/[[...slug]].js 해주면 slug가 존재하지 않아도 받는다.
 
 ## Routing 방법
 
@@ -140,7 +140,7 @@ Data fetching 을 일으키고 싶지 않다면?
 
 ### url을 바꾸는 3가지 방식
 
-1. location.replace("url): 로컬 state 유지 안됨(리렌더)
+1. location.replace("url"): 로컬 state 유지 안됨(리렌더)
 2. router.push(url): 로컬 state 유지 / data fetching o
 3. router.push(url, as {shallow: true}): 로컬 state 유지 / data fetching x
 
@@ -149,9 +149,9 @@ Data fetching 을 일으키고 싶지 않다면?
 pages/api/\*  
 Routing 에서 다뤘던 여러 Slug 활용법 적용 가능
 
-- /api/post/creat.js
+- /api/post/create.js
 - /api/post/[pid].js
-- /api/post/[..slug].js
+- /api/post/[...slug].js
 
 ### API Middlewares
 
@@ -189,7 +189,7 @@ fallback: false, true, 'blocking'
 
 ## Vercel 배포
 
-github + vercel import deploay
+github + vercel import deploy
 
 ## Tailwind CSS
 
@@ -201,12 +201,12 @@ MD+JSX
 
 - "next-mdx-remote", "react-syntax-highlighter"
 
-## SEO을 위한 도구
+## SEO를 위한 도구
 robots.txt 와 sitemap   
 robots.txt 는 검색엔진이나 크롤러 등이 이 사이트의 내용을 수집해가도 되는지 권한 체크를 하는 페이지   
-siteamp은 도메인 내의 페이지 목록 
+sitemap은 도메인 내의 페이지 목록 
 
-### nex-sitemap
+### next-sitemap
 [https://www.npmjs.com/package/next-sitemap](https://www.npmjs.com/package/next-sitemap)
 
 
@@ -223,7 +223,7 @@ yarn add -D @next/eslint-plugin-next
 ## ETC
 - 성능 최적화 : 프로파일 / Lighthouse / 여러 성능 측정 툴
 - 스트레스 테스트 : 부하 트래픽 등
-- 보안 : XXS 공격 등 대응
+- 보안 : XSS 공격 등 대응
 - 배포환경 :AWS(Lambda / CDN / S3) / Terraform / Docker / k8s
 - 프로그래밍 방식 : 함수형 프로그래밍 / RxJS
 - 모바일 앱을 직접 개발 : React Native
@@ -233,7 +233,7 @@ yarn add -D @next/eslint-plugin-next
 - 로깅 : Elastic Search
 - 데이터 조회 : SQL
 - Interaction : Framer Motion 등 다양한 인터렉션 도구
-- 애니메이션 : Gasp 등 애니메이션 정의 도구
+- 애니메이션 : GSAP 등 애니메이션 정의 도구
 - 웹 서버 : Nginx / Express / Koa
 - Chrome Extension : 개발 / 데스크탑 앱 개발
 
@@ -247,23 +247,21 @@ SWC(Speedy Web Compiler)는
 babel 보다 약 17배 terser 보다 약 7배 빠르다고 한다.
 
 왜 빠른가?   
-싱글 스레드 기반 Javascript와 달리 병렬 처리 고려한 Rust라는 언어로 만들어졌기 떄문이다.
-
-## Preview Mode
+싱글 스레드 기반 Javascript와 달리 병렬 처리 고려한 Rust라는 언어로 만들어졌기 때문이다.
 
 
 ## Dynamic Import
 컴포넌트를 Lazy load 하는 방법
-dynamic(()=>import('../components/Button), {suspense: true})
+dynamic(()=>import('../components/Button'), {suspense: true})
 
-## Automatic Static Optimiization
-정적인 페이지 .html 으로 요청에 맞춰 동작하는 페이즈는 .js로
+## Automatic Static Optimization
+정적인 페이지 .html 으로 요청에 맞춰 동작하는 페이지는 .js로
 getInitialProps 나 getServerSideProps가 있다면 .js
 
 ### router의 query..
 client-side 페이지의 경우 hydration 이후에 query 값을 읽을 수 있다.
 
-### Static HTMl Export
+### Static HTML Export
 Next.js 프로젝트를 정적인 파일들만으로 Build 하는 것 CDN 등에 올려서 서비스를 제공가능   
 단, Node.js 서버가 있어야하지만 동작하는 기능들은 포기해야함 
 
@@ -271,14 +269,14 @@ Next.js 프로젝트를 정적인 파일들만으로 Build 하는 것 CDN 등에
 Absolute Imports and Module Path Aliases
 
 - Persisting layout between page changes
-- Keeping state when naviagating pages
+- Keeping state when navigating pages
 - Custom error handling using componentDidCatch
 - Inject additional data into pages
 - Add global CSS
 
 ## Custom Document
 
-- <html> <body>
+- `<html>` `<body>`
 - _document는 server에서 동작 고로, onClick 은 동작하지 않음
 - import {Html, Head, Main, NextScript} from 'next/document'
 - not Data Fetching methods
@@ -287,7 +285,7 @@ Absolute Imports and Module Path Aliases
 ## Custom Error Page
 404.js
 
-## Perfomance 측정
+## Performance 측정
 [https://web.dev](https://web.dev)
 1. LCP(2.5s)
 2. FID(100ms)
@@ -297,9 +295,9 @@ Absolute Imports and Module Path Aliases
 
 
 ## Error Handling
-- Handling Errors in Developement - Overlay
+- Handling Errors in Development - Overlay
 - Handling Server Errors - Custom Error Page
-- Hadnling Client Error - Error Boundaries
+- Handling Client Error - Error Boundaries
   
 _error.js
 
@@ -308,7 +306,7 @@ _error.js
 - Transitions
 - New Suspense
 - New Client & Server Rendering APIs
-- Strinct Mode
+- Strict Mode
 - useId
 - useTransition
 - useDeferredValue
@@ -318,24 +316,24 @@ _error.js
 ## Data Fetching API
 **getInitialProps**    
 async / static method / return serialized data / only in page / 
-server-side rendering / SEO / disable AUtomatic Static Opiomiztion    
+server-side rendering / SEO / disable Automatic Static Optimization    
 
 
 **getServerSideProps**    
 export function / pre-render each request / not be bundled for the client-side / 
-reutrn a object (props or notFound or redirect)   
+return a object (props or notFound or redirect)   
 
 **getStaticPaths**
 export a function from a page that uses Dynamic Routes / 
 statically pre-render all the paths specified by it / 
-reutrn paths / fallback (false : 404 / ture / 'blocking') /
-ISRd은 fallback : 'blocking' 이어야 가능
+return paths / fallback (false : 404 / true / 'blocking') /
+ISR은 fallback : 'blocking' 이어야 가능
 
 ## Router
 함수형 컴포넌트에서는 useRouter()를 사용   
 클래스 컴포넌트는 withRouter를 활용
 
-- router.push : historyr가 쌓이는 이동
+- router.push : history가 쌓이는 이동
 - router.replace : history가 쌓이지 않는 이동 
 - router.prefetch : 미리 페치해오기
 - router.beforePopState : history popState 때 cb 사용가능 return true 하지 않으면 온전히 동작 안함
@@ -344,18 +342,5 @@ ISRd은 fallback : 'blocking' 이어야 가능
 - router.events.[on/off]
 
 ## Link
-hfef 만 required  
+href 만 required  
 as / passHref / prefetch / replace / scroll / shallow / locale
-
-
-## next/image
-
-## next/script
-
-## next/head
-
-## next/amp
-
-## next/server
-
-## next/future/image

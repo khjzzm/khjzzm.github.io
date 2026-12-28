@@ -58,7 +58,7 @@ const transformed = source.map((currentNumber) => currentNumber * 2)
 
 
 ## .filter()
-주어진 함수의 테스트를 통과한 모든 요소를 모아서 배열은 만든다.
+주어진 함수의 테스트를 통과한 모든 요소를 모아서 배열을 만든다.
 
 ~~~javascript
 const foods = ["🍟", "🍞" , "🍙", "🍜", "🍛", "🥮", "🍼"]

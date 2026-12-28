@@ -14,29 +14,19 @@ Java 개발자가 Kotlin을 처음 접하면 `let`, `apply`, `run` 같은 코드
 ```java
 // 객체 생성 후 설정할 때 반복이 많다
 User user = new User();
-user.
-
-setName("Kim");
-user.
-
-setAge(30);
-user.
-
-setEmail("kim@test.com");
-user.
-
-setPhone("010-1234-5678");
+user.setName("Kim");
+user.setAge(30);
+user.setEmail("kim@test.com");
+user.setPhone("010-1234-5678");
 // user. user. user. user. 계속 반복...
 ```
 
 ```java
 // null 체크도 지저분하다
 String name = getName();
-if(name !=null){
-String upper = name.toUpperCase();
-    System.out.
-
-println(upper);
+if (name != null) {
+    String upper = name.toUpperCase();
+    System.out.println(upper);
 }
 ```
 

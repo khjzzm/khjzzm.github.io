@@ -445,7 +445,7 @@ build(
         logLevel: 'debug',
         skipStages: '1,3',
         appBuilderConfig: [
-                workspace: '/app-builde'
+                workspace: '/app-builder'
         ]
 )
 ```
@@ -966,7 +966,7 @@ $ gradle AppBuilder -PtargetModule=my-module
 ```groovy
 // build.gradle.kts (또는 build.gradle)
 plugins {
-    id("com.knet.plugins.app-builder-gradle-plugin") version "1.0.0"
+    id("com.example.plugins.app-builder-gradle-plugin") version "1.0.0"
 }
 
 // DSL 블록으로 값 설정
@@ -1064,7 +1064,7 @@ abstract class GetTargetsTaskExtension @Inject constructor(properties: Map<Strin
 
 > **의문**: `@Library('app-builder-gradle-plugin') _ build()` 호출 시 아무 값도 안 넣는데 어떻게 동작하지?
 
-실제로 빌드 대상 프로젝트(예: `com.knet.msa/fax`)의 `build.gradle`을 보면:
+실제로 빌드 대상 프로젝트(예: `com.example.msa/fax`)의 `build.gradle`을 보면:
 
 ```groovy
 // fax/build.gradle - appBuilder 설정이 없다!

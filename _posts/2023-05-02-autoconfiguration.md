@@ -256,7 +256,7 @@ public class CommandLineBean {
 **PropertySource**
 
 - org.springframework.core.env.PropertySource
-- 스프링은 PropertySource 라는 추상 클래스를 제공하고, 각각의 외부 설정를 조회하는 XxxPropertySource 구현체를 만들어두었다.
+- 스프링은 PropertySource 라는 추상 클래스를 제공하고, 각각의 외부 설정을 조회하는 XxxPropertySource 구현체를 만들어두었다.
     - CommandLinePropertySource
     - SystemEnvironmentPropertySource
 - 스프링은 로딩 시점에 필요한 PropertySource 들을 생성하고, Environment 에서 사용할 수 있게 연결해둔다.
@@ -309,7 +309,7 @@ public class EnvironmentCheck {
   - -Durl=devdb -Dusername=dev_user -Dpassword=dev_pw
 
 **정리**
-커맨드라인옵션인수,자바시스템속성모두 Environment 를 통해서 동일한방법 으로 읽을 수 있는 것을 확인했다.
+커맨드 라인 옵션 인수, 자바 시스템 속성 모두 Environment 를 통해서 동일한 방법으로 읽을 수 있는 것을 확인했다.
 스프링은 Environment 를 통해서 외부 설정을 읽는 방법을 추상화했다. 덕분에 자바 시스템 속성을 사용하다가 만약 커맨드 라인 옵션 인수를 사용하도록 읽는 방법이 변경되어도, 개발 소스 코드는 전혀 변경하지 않아도 된다.
 
 **우선순위**
@@ -317,7 +317,7 @@ public class EnvironmentCheck {
 
 우선순위는 상식 선에서 딱 2가지만 기억하면 된다.
 더 유연한 것이 우선권을 가진다. (변경하기 어려운 파일 보다 실행시 원하는 값을 줄 수 있는 자바 시스템 속성이 더 우선권을 가진다.)
-범위가 넒은 것 보다 좁은 것이 우선권을 가진다. (자바 시스템 속성은 해당 JVM 안에서 모두 접근할 수있다. 반면에 커맨드라인 옵션인수는 main의 arg를 통해서 들어오기 때문에 접근범위가 더 좁다.)
+범위가 넓은 것 보다 좁은 것이 우선권을 가진다. (자바 시스템 속성은 해당 JVM 안에서 모두 접근할 수 있다. 반면에 커맨드 라인 옵션 인수는 main의 arg를 통해서 들어오기 때문에 접근범위가 더 좁다.)
 자바 시스템 속성과 커맨드 라인 옵션 인수의 경우 커맨드 라인 옵션 인수의 범위가 더 좁기 때문에 커맨드 라인 옵션 인수가 우선권을 가진다.
 우선순위는 뒤에서 더 자세히 다루겠다.
 
@@ -443,14 +443,14 @@ env password=null
 **우선순위 이해 방법**
 우선순위는 상식 선에서 딱 2가지만 생각하면 된다.
 - 더 유연한 것이 우선권을 가진다. (변경하기 어려운 파일 보다 실행시 원하는 값을 줄 수 있는 자바 시스템 속성이 더 우선권을 가진다.)
-- 범위가 넒은 것 보다 좁은 것이 우선권을 가진다.
+- 범위가 넓은 것 보다 좁은 것이 우선권을 가진다.
   - OS 환경변수 보다 자바 시스템 속성이 우선권이 있다.
   - 자바 시스템 속성 보다 커맨드 라인 옵션 인수가 우선권이 있다.
 
 
 **정리**
 이렇게 우선순위에 따라서 설정을 추가하거나 변경하는 방식은 상당히 편리하면서도 유연한 구조를 만들어준다.
-실무에서 대부분의 개발자들은 applicaiton.properties 에 외부 설정값들을 보관한다. 
+실무에서 대부분의 개발자들은 application.properties 에 외부 설정값들을 보관한다. 
 이렇게 설정 데이터를 기본으로 사용하다가 일부 속성을 변경할 필요가 있다면 더 높은 우선순위를 가지는 자바 시스템 속성이나 커맨드 라인 옵션 인수를 사용하면 되는 것이다.
 또는 기본적으로 application.properties 를 jar 내부에 내장하고 있다가, 
 특별한 환경에서는 application.properties 를 외부 파일로 새로 만들고 변경하고 싶은 일부 속성만 입력해서 변경하는 것도 가능하다.
@@ -473,7 +473,7 @@ properties 는 자바의 낙타 표기법( maxConnection )이 아니라 소문�
 Environment.getProperty(key, Type) 를 호출할 때 타입 정보를 주면 해당 타입으로 변환해준다. (스프링 내부 변환기가 작동한다.)
 - `env.getProperty("my.datasource.etc.max-connection", Integer.class)` : 문자 숫자로 변환
 - `env.getProperty("my.datasource.etc.timeout", Duration.class)` : 문자 Duration (기간) 변환
-- `env.getProperty("my.datasource.etc.options", List.class)` : 문자 [A,B] )
+- `env.getProperty("my.datasource.etc.options", List.class)` : 문자 [A,B]
 
 
 **정리**
@@ -489,7 +489,7 @@ application.properties 에 필요한 외부 설정을 추가하고, Environment 
 참고로 `@Value` 도 내부에서는 `Environment` 를 사용한다.
 
 기본값
-만약키를 찾지못할 경우코드 에서 기본값을 사용하려면 다음과같이 : 뒤에 기본값을 적어주면 된다.
+만약 키를 찾지 못할 경우 코드에서 기본값을 사용하려면 다음과 같이 : 뒤에 기본값을 적어주면 된다.
 예) `@Value("${my.datasource.etc.max-connection:1}")` : key 가 없는 경우 1 을 사용한다.
 
 **정리**
@@ -562,9 +562,9 @@ Setter 가 없으므로 개발자가 중간에 실수로 값을 변경하는 문
 
 **문제**
 타입과 객체를 통해서 숫자에 문자가 들어오는 것 같은 기본적인 타입 문제들은 해결이 되었다. 
-그런데 타입은 맞는데 숫자의 범위가 기대하는 것과 다르면 어떻게 될까? 예를 들어서 max-conneciton 의 값을 0 으로 설정하면 커넥션이 
+그런데 타입은 맞는데 숫자의 범위가 기대하는 것과 다르면 어떻게 될까? 예를 들어서 max-connection 의 값을 0 으로 설정하면 커넥션이 
 하나도 만들어지지 않는 심각한 문제가 발생한다고 가정해보자.
-max-conneciton 은 최소 1 이상으로 설정하지 않으면 애플리케이션 로딩 시점에 예외를 발생시켜서 빠르게 문제를 인지할 수 있도록 하고 싶다.
+max-connection 은 최소 1 이상으로 설정하지 않으면 애플리케이션 로딩 시점에 예외를 발생시켜서 빠르게 문제를 인지할 수 있도록 하고 싶다.
 
 
 ### 외부설정 사용 - @ConfigurationProperties 검증

@@ -36,7 +36,7 @@ public class Member {
 }
 ~~~
 
-주문과 회원응 서로 양방향 매핑이 되어있는데 이때 `Order->Member->Order->...->Member... `
+주문과 회원은 서로 양방향 매핑이 되어있는데 이때 `Order->Member->Order->...->Member... `
 순환참조가 일어나서 무한재귀 상태에 빠지면서 Stack Over Flow 상태에 빠진다.
 
 ## 해결책
@@ -48,7 +48,7 @@ public class Member {
 역방향에 JsonBackReference 추가(직렬화가 되지 않도록 수행)
 
 3. return to DTO   
-주 원인은 양방향 관계에서 entity 자체를 그대로 return 하였기 때문이다. DTO를 만들어서 필요한 데이터만 옮겨 닮도록하자.
+주 원인은 양방향 관계에서 entity 자체를 그대로 return 하였기 때문이다. DTO를 만들어서 필요한 데이터만 옮겨 담도록 하자.
 
 4. 연관관계 재 설정   
 비즈니스 로직을 다시 한번 생각 해보자.  

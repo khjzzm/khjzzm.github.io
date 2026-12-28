@@ -117,11 +117,9 @@ fun readFile(path: String): ByteArray {
 
 ```java
 // 이런 코드가 있으면 가상 스레드 장점 사라짐
-synchronized(lock){
+synchronized (lock) {
 	// I/O 작업 (DB, 파일)
-	jdbcTemplate.
-
-query(...)  // ❌ 캐리어 스레드 블로킹!
+	jdbcTemplate.query(...)  // ❌ 캐리어 스레드 블로킹!
 }
 ```
 
@@ -132,17 +130,11 @@ query(...)  // ❌ 캐리어 스레드 블로킹!
 ```java
 private final ReentrantLock lock = new ReentrantLock();
 
-lock.
-
-lock();
-try{
-	jdbcTemplate.
-
-query(...)  // ✅ 가상 스레드 양보 가능
-}finally{
-	lock.
-
-unlock();
+lock.lock();
+try {
+	jdbcTemplate.query(...)  // ✅ 가상 스레드 양보 가능
+} finally {
+	lock.unlock();
 }
 ```
 

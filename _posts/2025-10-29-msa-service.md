@@ -1,6 +1,6 @@
 ---
 layout: post
-title: Maintenance 모듈 설계 정리 (with DTO vs Domain Validation) 
+title: Maintenance 모듈 설계 정리 (with DTO vs Domain Validation)
 tags: [architecture]
 ---
 
@@ -36,7 +36,7 @@ public Object registerMaintenance(Session session,
     dto.validate(); // 입력값 검증
     return maintenanceApiService.registerMaintenance(session, dto);
 }
-````
+```
 
 DTO는 "형식적 유효성"만 책임진다.
 

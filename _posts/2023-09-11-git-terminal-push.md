@@ -22,7 +22,6 @@ tags: [git]
 7. git merge origin/master
 8. git push origin HEAD:refs/heads/`DCL-2000`
 
-###
 1. `origin/master`의 상태를 로컬에 체크아웃합니다. 일반적으로 직접 원격 브랜치를 체크아웃하는 것은 추천되지 않습니다. 대신, 로컬 브랜치를 만들어 해당 원격 브랜치를 추적하는 것이 좋습니다.
 2. 현재 위치(HEAD)를 강제로 `release` 브랜치에 푸시합니다. `-f`는 강제 푸시를 의미하므로 주의가 필요합니다. 이 명령은 기존의 `release` 브랜치의 내용을 덮어쓰게 됩니다.
 3. `origin/DCL-1000` 원격 브랜치의 변경사항을 fast-forward 방식으로 병합합니다. 이는 병합 커밋 없이 변경사항을 추가하는 것을 의미합니다.

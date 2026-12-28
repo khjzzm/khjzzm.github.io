@@ -7,7 +7,7 @@ tags: [javascript]
 ## Creating a Project
 
 ~~~
-npx create-next-app@latest --typescriopt
+npx create-next-app@latest --typescript
 ~~~
 
 package.json
@@ -21,7 +21,7 @@ package.json
 ~~~
 
 ## Pages
-next.js 파일이름을 가지고 url를 만들어준다. (컴포넌트 이름은 중요하지 않다.)
+next.js 파일이름을 가지고 url을 만들어준다. (컴포넌트 이름은 중요하지 않다.)
 ~~~javascript
 export default function Potato() {
   return "about us";
@@ -105,10 +105,13 @@ export default function NavBar() {
           About
         </a>
       </Link>
+    </nav>
+  );
+}
 ~~~
 
 ## Styles JSX
-### NavVar.js
+### NavBar.js
 ~~~jsx
 import Link from "next/link";
 import { useRouter } from "next/router";
