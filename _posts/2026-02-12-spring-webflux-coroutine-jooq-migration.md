@@ -1155,8 +1155,8 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
     implementation("org.springframework.boot:spring-boot-starter-webflux") // WebClient용
     implementation("org.springframework.boot:spring-boot-starter-actuator")
-    implementation("com.knet.commons.util:rest-api-oauth2-util:1.8")
-    implementation("com.knet.commons.util:pageable-util:1.4")
+    implementation("com.example.commons.util:rest-api-oauth2-util:1.8")
+    implementation("com.example.commons.util:pageable-util:1.4")
 }
 ```
 
@@ -1514,7 +1514,7 @@ jooq {
                 includes = "faxes|fax_years|custom_keys|partner_keys|partner_group_keys|reserve_queues|assign_queues"
             }
             target {
-                packageName = "com.knet.msa.fax.jooq"
+                packageName = "com.example.msa.fax.jooq"
                 directory = "src/main/generated"
             }
         }
@@ -1526,7 +1526,7 @@ jooq {
 
 ```
 src/main/generated/
-  com/knet/msa/fax/jooq/
+  com/example/msa/fax/jooq/
     tables/
       Faxes.kt          → FAXES.FAX_SEQ, FAXES.TITLE, ...
       FaxYears.kt        → FAX_YEARS.FAX_SEQ, FAX_YEARS.YEAR, ...
@@ -1601,7 +1601,7 @@ class FaxApiSecurityConfig {
 @Aspect
 @Component
 class FaxApiAspect : ApiControllerAspect() {
-    @Around("execution(* com.knet.msa.fax.api.controller.FaxApiController.*(..))")
+    @Around("execution(* com.example.msa.fax.api.controller.FaxApiController.*(..))")
     override fun around(joinPoint: ProceedingJoinPoint): Any? {
         // API 응답 래핑
         return super.around(joinPoint)
@@ -2080,7 +2080,7 @@ fax-reactive/
 ├── settings.gradle.kts
 └── src/
     ├── main/
-    │   ├── kotlin/com/knet/msa/fax/reactive/
+    │   ├── kotlin/com/example/msa/fax/reactive/
     │   │   ├── FaxReactiveApplication.kt    ← 진입점
     │   │   ├── config/
     │   │   │   ├── DatabaseInitConfig.kt    ← DB 초기화 (스키마/테이블)
@@ -2137,7 +2137,7 @@ server:
 logging:
   level:
     root: info
-    com.knet: debug
+    com.example: debug
     org.jooq: debug
     # Spring Data R2DBC — 실행 SQL 로그
     org.springframework.r2dbc.core: debug
@@ -3079,7 +3079,7 @@ class FaxServiceImpl(
 jOOQ 코드 생성으로 만들어진 `FAXES` 상수를 사용한다 (자동 생성 — 24장 참고).
 
 ```kotlin
-import com.knet.msa.fax.reactive.jooq.tables.Faxes.FAXES  // 자동 생성된 테이블 클래스
+import com.example.msa.fax.reactive.jooq.tables.Faxes.FAXES  // 자동 생성된 테이블 클래스
 
 @Repository
 class FaxRepository(private val dsl: DSLContext) {
@@ -3563,9 +3563,9 @@ jooqCodegen(libs.jooq.meta.extensions)              // DDL 기반 코드 생성
 // Security — MVC와 동일한 starter (WebFlux 감지 시 자동으로 리액티브 구성)
 implementation(libs.spring.boot.starter.oauth2.resource.server)
 
-// knet commons
-implementation(libs.knet.oauth2.util)
-implementation(libs.knet.session.util)
+// example commons
+implementation(libs.example.oauth2.util)
+implementation(libs.example.session.util)
 
 // Monitoring
 implementation(libs.spring.boot.starter.actuator)
@@ -3598,7 +3598,7 @@ mybatis                               starter-jooq + jooq-meta-extensions
 starter-oauth2-resource-server        starter-oauth2-resource-server  ← 동일
 starter-actuator                      starter-actuator                ← 동일
 micrometer-prometheus                 micrometer-prometheus           ← 동일
-knet oauth2-util                      knet oauth2-util                ← 동일
+example oauth2-util                   example oauth2-util             ← 동일
 ─── 테스트 ───                        ─── 테스트 ───
 restdocs-mockmvc                      restdocs-webtestclient
 starter-webmvc-test (MockMvc)         spring-boot-resttestclient
@@ -3818,8 +3818,8 @@ subprojects {
 dependencies {
     api(project(":fax"))                                     // ← 프로젝트 참조는 그대로
 
-    implementation(libs.knet.rest.api.oauth2.util)           // ← 문자열 → alias
-    implementation(libs.knet.pageable.util)
+    implementation(libs.example.rest.api.oauth2.util)           // ← 문자열 → alias
+    implementation(libs.example.pageable.util)
     implementation(libs.spring.boot.starter.web)
     implementation(libs.spring.boot.starter.oauth2.resource.server)
     implementation(libs.spring.boot.starter.actuator)
@@ -3830,7 +3830,7 @@ dependencies {
     testImplementation(libs.spring.security.test)
     testImplementation(libs.spring.boot.restdocs)
     testImplementation(libs.spring.restdocs.mockmvc)
-    testImplementation(libs.knet.restdocs.util)
+    testImplementation(libs.example.restdocs.util)
     testImplementation(libs.jjwt.api)
     testRuntimeOnly(libs.jjwt.impl)
     testRuntimeOnly(libs.jjwt.jackson)
@@ -3843,7 +3843,7 @@ dependencies {
 |------------------|-----------------------------------|----------------------------------------------------------------------------|
 | 플러그인             | O (`alias(libs.plugins.xxx)`)     | parent에서 선언                                                                |
 | 의존성              | O (`libs.xxx`)                    | 모든 submodule에서 사용                                                          |
-| cross-module 의존성 | **X** (문자열 유지)                    | `"com.knet.msa.fax:fax:latest.integration"` — dynamic version은 catalog 부적합 |
+| cross-module 의존성 | **X** (문자열 유지)                    | `"com.example.msa.fax:fax:latest.integration"` — dynamic version은 catalog 부적합 |
 | `extra` 변수       | 부분 (`libs.versions.kotlin.get()`) | 문자열이 필요한 곳에 사용                                                             |
 
 ---
@@ -4190,7 +4190,7 @@ jooq {
                 isFluentSetters = true
             }
             target {
-                packageName = "com.knet.msa.fax.reactive.jooq"
+                packageName = "com.example.msa.fax.reactive.jooq"
                 directory = "build/generated-sources/jooq"
             }
         }
@@ -4229,7 +4229,7 @@ idea {
 schema.sql → jooqCodegen → compileKotlin → compileJava → test → build
                ↓
   build/generated-sources/jooq/
-  └── com/knet/msa/fax/reactive/jooq/
+  └── com/example/msa/fax/reactive/jooq/
       ├── Tables.java           ← FAXES 상수
       ├── Sequences.java        ← FAXES_FAX_SEQ_SEQ 시퀀스
       ├── Keys.java             ← PK, 인덱스 정보
@@ -4268,7 +4268,7 @@ val SEND_DT = field("send_dt", Timestamp::class.java)  // ← 타입을 직접 �
 dsl.select().from(FAXES).where(FAX_SEQ.eq(faxSeq))
 
 // After: 자동 생성 — schema.sql에서 타입 자동 추론
-import com.knet.msa.fax.reactive.jooq.tables.Faxes.FAXES
+import com.example.msa.fax.reactive.jooq.tables.Faxes.FAXES
 
 dsl.select().from(FAXES).where(FAXES.FAX_SEQ.eq(faxSeq))
 //                              ↑ TableField<FaxesRecord, Long> — 타입 보장
@@ -4288,7 +4288,7 @@ dsl.select().from(FAXES).where(FAXES.FAX_SEQ.eq(faxSeq))
 자동 생성된 `FAXES` 상수를 import해서 타입 안전 쿼리를 작성한다 (전체 코드는 17장 참고):
 
 ```kotlin
-import com.knet.msa.fax.reactive.jooq.tables.Faxes.FAXES  // 자동 생성된 클래스
+import com.example.msa.fax.reactive.jooq.tables.Faxes.FAXES  // 자동 생성된 클래스
 
 @Repository
 class FaxRepository(private val dsl: DSLContext) {
@@ -4449,7 +4449,7 @@ suspend fun getFax(): Any
 @Component
 class ReactiveApiAspect {
 
-    @Around("execution(* com.knet.msa.fax.reactive.controller..*Controller.*(..))")
+    @Around("execution(* com.example.msa.fax.reactive.controller..*Controller.*(..))")
     fun wrapResponse(pjp: ProceedingJoinPoint): Any? {
         val startTime = System.currentTimeMillis()
         val result = pjp.proceed()

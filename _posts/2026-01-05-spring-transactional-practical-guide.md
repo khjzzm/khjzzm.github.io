@@ -970,7 +970,7 @@ public class TransactionConfig {
         // 적용 대상 패키지/클래스 지정
         AspectJExpressionPointcut pointcut = new AspectJExpressionPointcut();
         pointcut.setExpression(
-            "execution(* com.knet.msa.fax.fax.service..*.*(..))");
+            "execution(* com.example.msa.fax.fax.service..*.*(..))");
 
         return new DefaultPointcutAdvisor(pointcut, interceptor);
     }

@@ -23,9 +23,9 @@ tags: [ kotlin, spring, review ]
 ```kotlin
 // build.gradle.kts
 dependencies {
-    implementation("com.knet.commons:commons:${knetVersion}")              // 핵심 (enum, Session, ErrorCode 등)
-    implementation("com.knet.commons:commons-web-server:${knetVersion}")   // 서버 웹 (세션, 보안, 에러 핸들링 등)
-    implementation("com.knet.commons:commons-web-client:${knetVersion}")   // API 클라이언트 (선택)
+    implementation("com.example.commons:commons:${exampleVersion}")              // 핵심 (enum, Session, ErrorCode 등)
+    implementation("com.example.commons:commons-web-server:${exampleVersion}")   // 서버 웹 (세션, 보안, 에러 핸들링 등)
+    implementation("com.example.commons:commons-web-client:${exampleVersion}")   // API 클라이언트 (선택)
 }
 ```
 
@@ -69,7 +69,7 @@ commons-web-client  ──▶  commons
 
 ## 2. commons 모듈 (핵심)
 
-> 패키지: `com.knet.commons`
+> 패키지: `com.example.commons`
 >
 > 외부 의존성이 거의 없는 순수한 공통 코드
 
@@ -252,7 +252,7 @@ plugins {
 }
 
 noArg {
-    annotation("com.knet.commons.kotlin.NoArg")  // 이 어노테이션이 붙은 클래스에 기본 생성자 생성
+    annotation("com.example.commons.kotlin.NoArg")  // 이 어노테이션이 붙은 클래스에 기본 생성자 생성
 }
 ```
 > `@NoArg`만 붙이고 이 플러그인 설정을 안 하면 MyBatis 매핑 시 기본 생성자가 없다는 에러 발생
@@ -265,8 +265,8 @@ MyBatis를 쓰는 MSA에서 commons의 TypeHandler를 사용하려면 아래 중
 ```xml
 <configuration>
     <typeHandlers>
-        <typeHandler handler="com.knet.commons.mybatis.typehandler.UuidTypeHandler"/>
-        <typeHandler handler="com.knet.commons.mybatis.typehandler.StringListArrayTypeHandler"/>
+        <typeHandler handler="com.example.commons.mybatis.typehandler.UuidTypeHandler"/>
+        <typeHandler handler="com.example.commons.mybatis.typehandler.StringListArrayTypeHandler"/>
     </typeHandlers>
 </configuration>
 ```
@@ -274,7 +274,7 @@ MyBatis를 쓰는 MSA에서 commons의 TypeHandler를 사용하려면 아래 중
 **방법 2: application.yaml (패키지 스캔)**
 ```yaml
 mybatis:
-  type-handlers-package: com.knet.commons.mybatis.typehandler
+  type-handlers-package: com.example.commons.mybatis.typehandler
 ```
 
 **방법 3: SqlSessionFactory Java Config**
@@ -283,7 +283,7 @@ mybatis:
 fun sqlSessionFactory(dataSource: DataSource): SqlSessionFactory {
     val factory = SqlSessionFactoryBean()
     factory.setDataSource(dataSource)
-    factory.setTypeHandlersPackage("com.knet.commons.mybatis.typehandler")
+    factory.setTypeHandlersPackage("com.example.commons.mybatis.typehandler")
     return factory.getObject()!!
 }
 ```
@@ -294,7 +294,7 @@ fun sqlSessionFactory(dataSource: DataSource): SqlSessionFactory {
 
 ## 3. commons-web-server 모듈
 
-> 패키지: `com.knet.commons.web.server`
+> 패키지: `com.example.commons.web.server`
 >
 > Spring MVC(Servlet)와 Spring WebFlux(Reactive) **이중 지원**
 
@@ -346,7 +346,7 @@ fun sqlSessionFactory(dataSource: DataSource): SqlSessionFactory {
 **자동 활성화 조건:**
 ```yaml
 # application.yml
-knet:
+example:
   commons:
     web:
       enabled: true       # 웹 설정 활성화
@@ -439,7 +439,7 @@ fun adminOnly(session: Session) { ... }
 
 ### 3.3 Strapi 스타일 쿼리 시스템
 
-> 패키지: `com.knet.commons.web.server.query`
+> 패키지: `com.example.commons.web.server.query`
 >
 > 프론트엔드에서 복잡한 검색 조건을 HTTP 쿼리 파라미터로 전달하는 표준화된 방식
 
@@ -960,13 +960,13 @@ exchange.response.beforeCommit {
 
 파일: `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`
 ```
-com.knet.commons.web.server.servlet.config.CommonsWebAutoConfiguration
-com.knet.commons.web.server.servlet.config.CommonsSecurityAutoConfiguration
-com.knet.commons.web.server.reactive.config.CommonsReactiveWebAutoConfiguration
-com.knet.commons.web.server.reactive.config.CommonsReactiveSecurityAutoConfiguration
+com.example.commons.web.server.servlet.config.CommonsWebAutoConfiguration
+com.example.commons.web.server.servlet.config.CommonsSecurityAutoConfiguration
+com.example.commons.web.server.reactive.config.CommonsReactiveWebAutoConfiguration
+com.example.commons.web.server.reactive.config.CommonsReactiveSecurityAutoConfiguration
 ```
 
-**왜 이 파일이 필요한가:** Spring Boot는 기본적으로 자기 패키지(`com.knet.msa.downtime.api`)만 스캔한다. commons 패키지(`com.knet.commons.web.server`)는 외부 JAR이므로 스캔 대상이 아니다. 이 파일이 "이 클래스들도 자동으로 등록해줘"라고 Spring Boot에 알려주는 **등록부** 역할을 한다.
+**왜 이 파일이 필요한가:** Spring Boot는 기본적으로 자기 패키지(`com.example.msa.downtime.api`)만 스캔한다. commons 패키지(`com.example.commons.web.server`)는 외부 JAR이므로 스캔 대상이 아니다. 이 파일이 "이 클래스들도 자동으로 등록해줘"라고 Spring Boot에 알려주는 **등록부** 역할을 한다.
 
 **동작 흐름:**
 ```
@@ -978,8 +978,8 @@ com.knet.commons.web.server.reactive.config.CommonsReactiveSecurityAutoConfigura
 
 4. 각 클래스의 @Conditional 조건 평가:
    ├── @ConditionalOnWebApplication(SERVLET or REACTIVE) → starter로 자동 판단
-   ├── @ConditionalOnProperty("knet.commons.web.enabled=true") → yaml 확인
-   └── @ConditionalOnProperty("knet.commons.security.enabled=true") → yaml 확인
+   ├── @ConditionalOnProperty("example.commons.web.enabled=true") → yaml 확인
+   └── @ConditionalOnProperty("example.commons.security.enabled=true") → yaml 확인
 
 5. 조건 통과한 것만 실제 Bean 등록
    (예: webflux 프로젝트면 Reactive 쪽만 활성화, Servlet 쪽은 무시)
@@ -993,7 +993,7 @@ com.knet.commons.web.server.reactive.config.CommonsReactiveSecurityAutoConfigura
 
 ## 4. commons-web-client 모듈
 
-> 패키지: `com.knet.commons.web.client`
+> 패키지: `com.example.commons.web.client`
 >
 > 마이크로서비스 간 API 호출 표준 클라이언트
 
@@ -1066,7 +1066,7 @@ class MyConfig(
         restClient = restClient,
         objectMapper = objectMapper,
         baseUrl = "http://user-service",
-        clientRegistrationId = "knet"
+        clientRegistrationId = "example"
     )
 }
 
@@ -1114,10 +1114,10 @@ spring:
     oauth2:
       client:
         provider:
-          knet:
+          example:
             token-uri: http://auth-server/oauth/token
         registration:
-          knet:                              # ← ApiClient의 clientRegistrationId와 일치해야 함
+          example:                           # ← ApiClient의 clientRegistrationId와 일치해야 함
             client-id: my-service
             client-secret: my-secret
             authorization-grant-type: client_credentials
@@ -1217,7 +1217,7 @@ RequestTimingFilter (@Order HIGHEST_PRECEDENCE)
 
 ```yaml
 # 웹 공통 기능 활성화
-knet:
+example:
   commons:
     web:
       enabled: true              # 필수: 웹 설정 전체 ON/OFF
@@ -1941,7 +1941,7 @@ JwtHelper                            // JWT 키 로드/생성
 | 인증 방식 | Spring Security OAuth2 (deprecated) | Spring Security JWT Resource Server |
 | 토큰 형식 | OAuth2 Access Token | JWT (RS256 서명) |
 | 세션 전달 | `SessionAccessTokenConverter` | JWT claim `session` |
-| 설정 방식 | 상속 기반 (`extends AbstractOAuth2ClientConfig`) | 프로퍼티 기반 (`knet.commons.security.enabled=true`) |
+| 설정 방식 | 상속 기반 (`extends AbstractOAuth2ClientConfig`) | 프로퍼티 기반 (`example.commons.security.enabled=true`) |
 | 클라이언트 인증 | Reactive `ReactiveOAuth2AuthorizedClientManager` | `OAuth2AuthorizedClientManager` (동기) |
 
 ---
@@ -1960,7 +1960,7 @@ public class MyWebConfig extends ApiWebMvcConfig {
 **신 버전:**
 ```yaml
 # application.yml 한 줄로 자동 활성화
-knet:
+example:
   commons:
     web:
       enabled: true
@@ -2164,9 +2164,9 @@ data class MyEntity(val id: Long, val name: String)
 | 1 | `ApiResponse` 반환 타입 제거 | 컨트롤러에서 데이터 직접 반환으로 변경 |
 | 2 | `ApiControllerAspect` 제거 | AOP 래핑 삭제 |
 | 3 | `ApiRequester` → `ApiClient` | 메서드 시그니처 변경 (`getList()` → `get<List<T>>()`) |
-| 4 | `import com.knet.commons.util.api.*` | `import com.knet.commons.web.client.*` 로 변경 |
-| 5 | `import com.knet.commons.util.session.*` | `import com.knet.commons.session.*` 로 변경 |
-| 6 | `import com.knet.commons.util.api.exception.*` | `import com.knet.commons.exception.*` 로 변경 |
+| 4 | `import com.example.commons.util.api.*` | `import com.example.commons.web.client.*` 로 변경 |
+| 5 | `import com.example.commons.util.session.*` | `import com.example.commons.session.*` 로 변경 |
+| 6 | `import com.example.commons.util.api.exception.*` | `import com.example.commons.exception.*` 로 변경 |
 | 7 | `DefaultErrorCode` 참조 | `CommonWebServerErrorCode` 또는 도메인별 ErrorCode로 변경 |
 | 8 | `extends ApiWebMvcConfig` | 삭제 (AutoConfiguration 자동 적용) |
 | 9 | `extends AbstractOAuth2ClientConfig` | `@Import(CommonsClientConfig::class)` 로 변경 |
@@ -2174,7 +2174,7 @@ data class MyEntity(val id: Long, val name: String)
 | 11 | `SnakeToCamelPageableArgumentResolver` | `StrapiQueryArgumentResolver` 자동 등록 |
 | 12 | `String[]` TypeHandler | `List<String>` TypeHandler로 변경 |
 | 13 | `SessionSerializer/Deserializer` | 삭제 (Encryptor + ObjectMapper 직접 사용) |
-| 14 | `application.yml` 추가 | `knet.commons.web.enabled: true` 설정 |
+| 14 | `application.yml` 추가 | `example.commons.web.enabled: true` 설정 |
 | 15 | Java → Kotlin | Session, Brand, SessionType 등 import 경로 변경 |
 
 ---
@@ -2324,11 +2324,11 @@ permitAll() = 토큰이 없어도 요청 자체는 통과시킴
 
 ### Q7. AES 암호화 키가 코드에 하드코딩되어 있는데, 보안상 문제 없나요?
 
-**현재 상태:** `Encryptor.kt`에 키(`KNET_ENCRYPT_KEY`)와 IV(`KNET_ENCRYPT_IV`)가 하드코딩
+**현재 상태:** `Encryptor.kt`에 키(`EXAMPLE_ENCRYPT_KEY`)와 IV(`EXAMPLE_ENCRYPT_IV`)가 하드코딩
 
 ```kotlin
-private const val AES_KEY = "KNET_ENCRYPT_KEY"
-private const val AES_IV = "KNET_ENCRYPT_IV"
+private const val AES_KEY = "EXAMPLE_ENCRYPT_KEY"
+private const val AES_IV = "EXAMPLE_ENCRYPT_IV"
 ```
 
 **이것이 허용되는 이유:**

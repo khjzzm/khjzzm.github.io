@@ -1732,7 +1732,7 @@ if (temp.equalsAll(matched)) {                            // 전체 필드가 �
 **분기 1 — 전체 동일 + 휴폐업 NULL → `STORE_TAX_TYPE_IS_NULL`**
 
 데이터 자체는 완전 동일한데 `storeCompanyType` 또는 `storeCompanyTaxType` 이 NULL 인 경우. 휴폐업 정보는 **외부 사내 API** (
-`KnetApiService.getClosedInfo`) 로 채우는 부가 정보인데, 과거에 해당 API 호출이 실패했거나 조회 대상이 아니었을 때 NULL 로 남는다.
+`ExampleApiService.getClosedInfo`) 로 채우는 부가 정보인데, 과거에 해당 API 호출이 실패했거나 조회 대상이 아니었을 때 NULL 로 남는다.
 
 → **본 테이블 UPDATE 는 안 함**. 대신 Writer 4 (CollectStoreTaxType) 가 이 분류에 해당하는 건들의 `storeBizId` 만 배치로 추려서 휴폐업 API 를 호출해 NULL 을
 채워 넣는다.

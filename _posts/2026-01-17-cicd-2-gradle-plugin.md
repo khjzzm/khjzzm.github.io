@@ -1758,7 +1758,7 @@ app-builder-plugin/
 ├── app-builder-gradle-plugin/           # 🔧 Gradle 플러그인
 │   ├── build.gradle.kts
 │   └── src/main/kotlin/
-│       └── com/knet/plugins/gradle/
+│       └── com/example/plugins/gradle/
 │           ├── AppBuilderPlugin.kt      # Plugin<Project> 구현
 │           ├── extension/
 │           │   ├── AppBuilderExtension.kt
@@ -1948,7 +1948,7 @@ build()      // vars/build.groovy의 call() 직접 호출
 ```groovy
 plugins {
     id 'java'
-    id 'com.knet.plugins.app-builder-gradle-plugin' version '1.0.0'
+    id 'com.example.plugins.app-builder-gradle-plugin' version '1.0.0'
 }
 
 appBuilder {

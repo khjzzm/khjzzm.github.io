@@ -44,7 +44,7 @@ tags: [ jenkins, devops, kubernetes, gradle ]
 `downtime` 프로젝트를 기준으로 본다.
 
 ```
-com.knet.msa/downtime/              ← Git 리포 = Nx 워크스페이스
+com.example.msa/downtime/           ← Git 리포 = Nx 워크스페이스
 ├── nx.json                          ← Nx 설정 (sharedGlobals, release 등)
 ├── build.gradle.kts                 ← 루트 Gradle 빌드 설정 ★ sharedGlobals
 ├── settings.gradle.kts              ← Gradle 모듈 포함 설정  ★ sharedGlobals
@@ -99,8 +99,8 @@ nxBuild()
 stage("Setup") {
     sh "git config --global --add safe.directory ${env.WORKSPACE}"
     sh "git config --global user.name 'Jenkins'"
-    sh "git config --global user.email 'jenkins@knetbiz.com'"
-    sh "git remote set-url origin https://${GITHUB_USERNAME}:${GITHUB_PASSWORD}@github.com/private-knet/${env.GIT_REPO_NAME}.git"
+    sh "git config --global user.email 'jenkins@example.com'"
+    sh "git remote set-url origin https://${GITHUB_USERNAME}:${GITHUB_PASSWORD}@github.com/private-example/${env.GIT_REPO_NAME}.git"
     sh "npm ci"
 }
 ```
@@ -581,7 +581,7 @@ withCredentials([
 이 파이프라인은 `downtime` 전용이 아니다. 같은 구조를 따르는 모든 프로젝트에서 동일하게 동작한다.
 
 ```
-com.knet.msa/
+com.example.msa/
 ├── auth/          → Jenkinsfile → nxBuild()
 ├── bank/          → Jenkinsfile → nxBuild()
 ├── calendar/      → Jenkinsfile → nxBuild()

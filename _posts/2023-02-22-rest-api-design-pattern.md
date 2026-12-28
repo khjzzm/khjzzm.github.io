@@ -2,6 +2,7 @@
 layout: post
 title: 일관된 REST API 설계 원칙
 tags: [architecture]
+published: false
 ---
 
 ## 1. REST 소개

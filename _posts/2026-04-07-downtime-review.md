@@ -445,7 +445,7 @@ GET /api/downtimes/active?serviceType=MESSAGE
 |------|------|
 | `DowntimeServiceType.kt` | 서비스 유형 enum (MESSAGE, FAX, KAKAO, CARD, BANK, TAXINVOICE, CASHBILL 7종) |
 | `DowntimeTargetType.kt` | 연동 대상 enum (44개). 각 타겟이 속한 ServiceType을 프로퍼티로 보유 → 검증에 사용 |
-| `DowntimeProperties.kt` | `knet.downtime.after-wait-time` 설정 바인딩 (기본 60초) |
+| `DowntimeProperties.kt` | `example.downtime.after-wait-time` 설정 바인딩 (기본 60초) |
 | `application-downtime.yaml` | 기본 설정값. JAR에 포함되어 의존하는 MSA에서 import하면 자동 적용 |
 | `V202602261430__init.sql` | Flyway 마이그레이션. `downtimes` 테이블 생성 (등록/삭제 세션 각 9개 컬럼, Soft Delete) |
 
@@ -512,7 +512,7 @@ extra["nexusUsername"] = project.findProperty("NEXUS_USERNAME") ?: System.getenv
 extra["nexusPassword"] = project.findProperty("NEXUS_PASSWORD") ?: System.getenv("NEXUS_PASSWORD")
 
 // 공통 라이브러리 버전 결정
-val knetVersion = if (branchName == "main") "latest.release" else "latest.integration"
+val exampleVersion = if (branchName == "main") "latest.release" else "latest.integration"
 ```
 
 - `main` 브랜치 → `latest.release` (안정 버전)
@@ -563,8 +563,8 @@ plugins {
 version = (groovy.json.JsonSlurper().parse(file("package.json")) as Map<*, *>)["version"] as String
 
 dependencies {
-    // ── KNET 공통 모듈 ──
-    implementation("com.knet.commons:commons-web-server:${rootProject.extra["knetVersion"]}")  // 공통 웹 서버
+    // ── EXAMPLE 공통 모듈 ──
+    implementation("com.example.commons:commons-web-server:${rootProject.extra["exampleVersion"]}")  // 공통 웹 서버
     implementation(project(":downtime"))  // downtime 공유 모듈 (enum, Properties, Flyway SQL)
 
     // ── Kotlin Coroutines ──
@@ -642,7 +642,7 @@ data class JooqDataSource(
 )
 
 val dataSources = listOf(
-    JooqDataSource("downtime", "db/migration", "com.knet.msa.downtime.api.generated.downtime"),
+    JooqDataSource("downtime", "db/migration", "com.example.msa.downtime.api.generated.downtime"),
 )
 
 // ── jOOQ 플러그인 설정: 코드 생성기 구성 ──
@@ -709,7 +709,7 @@ tasks.named("compileKotlin") { dependsOn("generateJooq") }
 | 영역 | 설명 |
 |------|------|
 | plugins | 4개 플러그인 (Kotlin, Spring, Boot, jOOQ) |
-| dependencies | 9개 카테고리 (KNET, Coroutines, WebFlux, Cloud, Actuator, jOOQ, DB, Flyway, Testing) |
+| dependencies | 9개 카테고리 (EXAMPLE, Coroutines, WebFlux, Cloud, Actuator, jOOQ, DB, Flyway, Testing) |
 | buildscript | 빌드 스크립트 자체의 의존성 (앱 의존성과 별개) |
 | JooqDataSource | DataSource 정의 (DB 추가 시 여기에 추가) |
 | jooq { } | 코드 생성기 설정 (생성할 것 / 안 할 것) |
@@ -735,7 +735,7 @@ publishing {
 ```
 
 - `maven-publish` 플러그인으로 Nexus에 라이브러리 배포
-- 다른 MSA에서 `implementation("com.knet.msa.downtime:downtime:x.x.x")`로 의존
+- 다른 MSA에서 `implementation("com.example.msa.downtime:downtime:x.x.x")`로 의존
 
 ### 6.4 nx.json - Nx 모노레포
 
@@ -811,15 +811,15 @@ compilerOptions {
 
 - **`-Xjsr305=strict`**: Spring 프레임워크의 `@Nullable` 어노테이션을 Kotlin 컴파일러가 인식해서, null이 될 수 있는 Java 반환값을 `T?`로 처리하도록 강제. 이게 없으면 Java에서 온 null이 Kotlin에서 NPE를 일으킬 수 있음.
 
-### 6.7 knetVersion 동적 결정
+### 6.7 exampleVersion 동적 결정
 
 ```kotlin
 // build.gradle.kts (루트)
 val branchName: String? = System.getenv("BRANCH_NAME")
-val knetVersion = if (branchName == "main") "latest.release" else "latest.integration"
+val exampleVersion = if (branchName == "main") "latest.release" else "latest.integration"
 ```
 
-| 환경 | `BRANCH_NAME` | `knetVersion` | 의미 |
+| 환경 | `BRANCH_NAME` | `exampleVersion` | 의미 |
 |------|:---:|:---:|------|
 | Jenkins main 브랜치 | `"main"` | `latest.release` | Nexus에서 정식 릴리즈 버전 사용 |
 | Jenkins dev 브랜치 | `"dev"` | `latest.integration` | Nexus에서 SNAPSHOT(beta) 버전 사용 |
@@ -1056,7 +1056,7 @@ spring:
     url: jdbc:postgresql://localhost:5432/downtime   # Flyway는 JDBC 사용 (R2DBC 미지원)
     table: _flyway_schema_history                     # 마이그레이션 이력 테이블명
 
-knet:
+example:
   commons:
     web:
       enabled: true              # 공통 웹 설정 활성화
@@ -1070,7 +1070,7 @@ knet:
 - `dev | prod` 프로필: Config Server 연결 활성화
   - `spring.cloud.config.enabled: true`
   - `configserver:http://${CONFIG_SERVER_HOST}:${CONFIG_SERVER_PORT}`
-  - **주의:** `spring.config.import`는 프로필 활성화 시 **덮어쓰기**되므로, dev/prod 프로필에서 `classpath:application-downtime.yaml`을 다시 명시해야 한다. 안 하면 `knet.downtime.after-wait-time` 설정이 누락됨
+  - **주의:** `spring.config.import`는 프로필 활성화 시 **덮어쓰기**되므로, dev/prod 프로필에서 `classpath:application-downtime.yaml`을 다시 명시해야 한다. 안 하면 `example.downtime.after-wait-time` 설정이 누락됨
 
 ---
 
@@ -1324,7 +1324,7 @@ downtime/                                     downtime/
 └── test/ (3개 파일)                           (test 없음 - downtime-api에서 통합)
 ```
 
-**v1 패키지 문제:** `com.knet.msa.downtime.downtime.enums` — 모듈명과 도메인명이 겹쳐서 `downtime.downtime` 중첩 발생. v2에서 `com.knet.msa.downtime.enums`로 정리.
+**v1 패키지 문제:** `com.example.msa.downtime.downtime.enums` — 모듈명과 도메인명이 겹쳐서 `downtime.downtime` 중첩 발생. v2에서 `com.example.msa.downtime.enums`로 정리.
 
 **downtime-api 모듈 (REST API): 25개 → ~12개**
 
@@ -1400,7 +1400,7 @@ CASHBILL("현금영수증"),
 // 카드사 코드를 card 모듈의 enum에서 참조
 CARD_BC(DowntimeServiceType.CARD, CardCompanyCode.BC),
 BANK_KB(DowntimeServiceType.BANK, BankCode.KB),
-FAX_HANAFAX(DowntimeServiceType.FAX, com.knet.msa.fax.fax.enums.Vendor.HANAFAX),
+FAX_HANAFAX(DowntimeServiceType.FAX, com.example.msa.fax.fax.enums.Vendor.HANAFAX),
 
 // 타입 변환 헬퍼 메서드도 제공
 public CardCompanyCode getCardCompanyCode() { ... }
@@ -1914,10 +1914,10 @@ sourceCompatibility = '1.8'
 
 dependencies {
     // 다른 MSA 모듈 4개 의존!
-    api "com.knet.msa.fax:fax:latest.${withSnapshot ? "integration" : "release"}"
-    api "com.knet.msa.card:card:latest.${withSnapshot ? "integration" : "release"}"
-    api "com.knet.msa.message:message:latest.${withSnapshot ? "integration" : "release"}"
-    api "com.knet.msa.bank:bank:latest.${withSnapshot ? "integration" : "release"}"
+    api "com.example.msa.fax:fax:latest.${withSnapshot ? "integration" : "release"}"
+    api "com.example.msa.card:card:latest.${withSnapshot ? "integration" : "release"}"
+    api "com.example.msa.message:message:latest.${withSnapshot ? "integration" : "release"}"
+    api "com.example.msa.bank:bank:latest.${withSnapshot ? "integration" : "release"}"
 
     // MyBatis
     api 'org.mybatis.spring.boot:mybatis-spring-boot-starter:2.3.2'
@@ -1938,7 +1938,7 @@ plugins {
 
 dependencies {
     // 공통 모듈 1개만 의존 (다른 MSA 의존 없음!)
-    implementation("com.knet.commons:commons-web-server:${rootProject.extra["knetVersion"]}")
+    implementation("com.example.commons:commons-web-server:${rootProject.extra["exampleVersion"]}")
     implementation(project(":downtime"))
 
     // jOOQ (MyBatis 대체)
@@ -2232,7 +2232,7 @@ for (downtime in activeDowntimes) {
 바꿀 부분은 이것뿐이다:
 ```kotlin
 val dataSources = listOf(
-    JooqDataSource("downtime", "db/migration", "com.knet.msa.downtime.api.generated.downtime"),
+    JooqDataSource("downtime", "db/migration", "com.example.msa.downtime.api.generated.downtime"),
     // 여러 DB를 쓰면 여기에 추가
 )
 ```
@@ -2299,7 +2299,7 @@ jOOQ의 쿼리 결과는 `Publisher<T>` (Reactive Streams 표준). `Mono.from()`
 ```kotlin
 // 다른 MSA의 build.gradle.kts
 dependencies {
-    implementation("com.knet.msa.downtime:downtime:x.x.x")
+    implementation("com.example.msa.downtime:downtime:x.x.x")
 }
 
 // 코드에서 enum 사용

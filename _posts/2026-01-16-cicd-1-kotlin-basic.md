@@ -16,7 +16,7 @@ tags: [ kotlin, gradle ]
 
 ```
 app-builder-gradle-plugin/
-└── src/main/kotlin/com/knet/plugins/gradle/
+└── src/main/kotlin/com/example/plugins/gradle/
     ├── AppBuilderPlugin.kt           # 플러그인 진입점
     ├── entity/                       # 데이터 모델
     ├── extension/                    # 플러그인 설정

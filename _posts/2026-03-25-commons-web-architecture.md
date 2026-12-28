@@ -205,7 +205,7 @@ Servlet + Reactive 듀얼 스택을 지원하며 4가지 영역으로 나뉜다.
 | 클래스 | 역할 |
 |--------|------|
 | JwtHelper | RSA-256 기반 JWT 생성/검증 |
-| RequestTimingInterceptor/Filter | 요청 소요시간 → `X-KNET-DURATION` 헤더 |
+| RequestTimingInterceptor/Filter | 요청 소요시간 → `X-EXAMPLE-DURATION` 헤더 |
 | GlobalExceptionHandler | 예외 → ErrorResponse 포맷팅 |
 
 ---
@@ -224,10 +224,10 @@ spring:
     oauth2:
       client:
         provider:
-          knet:
+          example:
             token-uri: http://localhost:8082/auth/oauth/token
         registration:
-          knet:                                    # ← clientRegistrationId("knet")이 이 설정을 찾음
+          example:                                 # ← clientRegistrationId("example")이 이 설정을 찾음
             authorization-grant-type: client_credentials
             client-id: message-scheduler
             scopes: scheduler
@@ -369,7 +369,7 @@ message-scheduler 서비스                    auth 서버 (localhost:8082)
 
 ApiClient 요청 발생
   ↓
-clientRegistrationId("knet")
+clientRegistrationId("example")
   ↓ yml에서 설정 조회
   ↓
 POST /auth/oauth/token
@@ -403,7 +403,7 @@ Controller (Session 자동 주입)
 | 상황 | 결과 |
 |------|------|
 | yml에 OAuth2 설정 자체가 없음 | `OAuth2AuthorizedClientManager`가 null → 인터셉터 안 붙음 → 토큰 없이 요청 → **401** |
-| yml은 있는데 `"knet"` registration이 없음 | 런타임에 찾을 수 없음 → **OAuth2AuthorizationException** |
+| yml은 있는데 `"example"` registration이 없음 | 런타임에 찾을 수 없음 → **OAuth2AuthorizationException** |
 | DB에 `client_id`가 없음 | auth 서버가 인증 거부 → **401** |
 | `token-uri`가 틀림 | 토큰 발급 요청 실패 → **연결 에러** |
 
@@ -413,7 +413,7 @@ Controller (Session 자동 주입)
 
 ```
 ┌─ yml 설정 ─────────────────────────┐
-│ registration.knet                  │──→ "나는 누구인가"
+│ registration.example                  │──→ "나는 누구인가"
 │   client-id: message-scheduler     │
 │   token-uri: .../auth/oauth/token  │──→ "토큰을 어디서 받는가"
 └────────────────────────────────────┘
