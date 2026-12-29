@@ -192,8 +192,15 @@ bundle exec jekyll serve
 - `.post-list`, `.post-item`: 포스트 목록 (컴팩트, 구분선)
 - `.toc`: 목차 박스
 - `.related-posts`: 관련 글 섹션
-- `pre.highlight`: 코드 블록 (VS Code 다크 테마)
+- `pre.highlight`: 코드 블록 (VS Code Dark+ 계열, 구문 강조 색은 `main.scss` 끝의 `.highlight` 규칙). 줄바꿈 없이 가로 스크롤
 - `code`: 인라인 코드 (핑크색 하이라이트)
+
+### 레이아웃 폭
+- `default.html` 이 래퍼에 `w w-<layout>` 클래스를 붙임 (`w-home`, `w-post`, `w-tags` 등)
+- 홈(`w-home`): 최대 1100px, 글 목록 + 태그 사이드바 2단
+- 글·목록·검색 페이지: 최대 760px (한 줄 한글 40자 안팎)
+- 구분선과 표 테두리는 `--line`, 표 머리글 배경은 `--surface` 변수 사용 (순검정 선 금지)
+- 본문 제목 크기: 글 제목 2rem, h2 1.5rem, h3 1.25rem
 
 ### 반응형 브레이크포인트
 - Ultra-wide: 1400px+

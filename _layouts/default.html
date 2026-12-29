@@ -2,7 +2,7 @@
 <html lang="{{ page.lang | default: "ko" }}">
   {%- include head.html -%}
   <body a="{{ site.theme_config.appearance | default: "auto" }}">
-    <div class="w">
+    <div class="w w-{{ page.layout | default: 'page' }}">
         {{ content }}
     </div>
     {% if page.custom_js %}
