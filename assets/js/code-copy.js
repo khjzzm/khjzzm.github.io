@@ -12,8 +12,8 @@
       // Create button
       const button = document.createElement('button');
       button.className = 'copy-button';
-      button.textContent = 'Copy';
-      button.setAttribute('aria-label', 'Copy code to clipboard');
+      button.textContent = '복사';
+      button.setAttribute('aria-label', '코드 복사');
 
       // Add click handler
       button.addEventListener('click', function() {
@@ -21,19 +21,19 @@
         const text = code ? code.textContent : '';
 
         navigator.clipboard.writeText(text).then(function() {
-          button.textContent = 'Copied!';
+          button.textContent = '복사됨';
           button.classList.add('copied');
 
           setTimeout(function() {
-            button.textContent = 'Copy';
+            button.textContent = '복사';
             button.classList.remove('copied');
           }, 2000);
         }).catch(function(err) {
           console.error('Failed to copy:', err);
-          button.textContent = 'Failed';
+          button.textContent = '실패';
 
           setTimeout(function() {
-            button.textContent = 'Copy';
+            button.textContent = '복사';
           }, 2000);
         });
       });

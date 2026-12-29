@@ -1,9 +1,9 @@
 entries:
-  - title: all posts
+  - title: 전체 글
     post_list:
       limit: 7
       show_more: true
-      show_more_text: See all posts...
+      show_more_text: 전체 글 보기
       show_more_url: archive.html
 
   - title: 커밋된 시간들
@@ -11,7 +11,7 @@ entries:
       category: commit
       limit: 5
       show_more: true
-      show_more_text: See more commit...
+      show_more_text: 더 보기
       show_more_url: commit-archive.html
 
   - title: 컴파일되지 않는 이야기
@@ -19,7 +19,7 @@ entries:
       category: devlog
       limit: 5
       show_more: true
-      show_more_text: See more Devlog Beyond...
+      show_more_text: 더 보기
       show_more_url: devlog-archive.html
 
   - title: 일본어 공부 기록
@@ -27,5 +27,5 @@ entries:
       category: nihongo
       limit: 5
       show_more: true
-      show_more_text: See more Nihongo...
+      show_more_text: 더 보기
       show_more_url: nihongo-archive.html

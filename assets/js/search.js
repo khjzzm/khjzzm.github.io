@@ -54,7 +54,7 @@
     if (!searchResults) return;
 
     if (results.length === 0) {
-      searchResults.innerHTML = '<p class="no-results">No results found</p>';
+      searchResults.innerHTML = '<p class="no-results">검색 결과가 없습니다</p>';
       return;
     }
 

@@ -1,5 +1,5 @@
 ---
 layout: archive
 which_category: devlog
-title: All posts of category 'Devlog Beyond'
+title: 컴파일되지 않는 이야기
 ---

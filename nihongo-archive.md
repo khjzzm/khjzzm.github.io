@@ -1,5 +1,5 @@
 ---
 layout: archive
 which_category: nihongo
-title: All posts of category 'Nihongo'
+title: 일본어 공부 기록
 ---

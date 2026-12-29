@@ -1,5 +1,5 @@
 ---
 layout: archive
 which_category: commit
-title: All posts of category 'commit'
+title: 커밋된 시간들
 ---

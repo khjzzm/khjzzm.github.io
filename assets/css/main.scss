@@ -1081,7 +1081,7 @@ body[a="dark"] .reading-time {
   padding: 0.75rem 1rem;
   font-size: 1rem;
   font-family: inherit;
-  border: 1px solid var(--border, #ddd);
+  border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--bg, white);
   color: var(--fg, black);
@@ -1595,4 +1595,15 @@ pre.highlight code {
 .w.w-archive h2 {
   font-size: 2rem;
   line-height: 1.3;
+}
+
+/* 홈 사이드바: 글 목록을 내려도 태그가 따라오도록 고정 */
+@media (min-width: 1025px) {
+  .sidebar {
+    position: sticky;
+    top: 2rem;
+    align-self: start;
+    max-height: calc(100vh - 4rem);
+    overflow-y: auto;
+  }
 }

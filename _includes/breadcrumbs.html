@@ -3,8 +3,7 @@
   <ol>
     <li><a href="{{ '/' | relative_url }}">홈</a></li>
     {%- if page.layout == 'post' -%}
-      <li><a href="{{ '/archive.html' | relative_url }}">포스트</a></li>
-      <li aria-current="page">{{ page.title }}</li>
+      <li><a href="{{ '/archive.html' | relative_url }}">전체 글</a></li>
     {%- elsif page.layout == 'archive' -%}
       <li aria-current="page">{{ page.title }}</li>
     {%- else -%}
