@@ -32,6 +32,8 @@ exclude:
   - README.md
   - CLAUDE.md
   - no-style-please.gemspec
+  - assets/resume/insurance.md
+  - assets/resume/insurance.pdf
   - node_modules
   - Gemfile
   - Gemfile.lock
